@@ -1,13 +1,13 @@
 // Atlas: local profile, level rewards, and inspectable collectibles.
 // All unlocks are derived from the existing progression; no new XP or duplicate claims.
 const atlasCosmetics=[
- {id:'initiate',level:1,name:'Insígnia inicial',title:'Recruta do Atlas',icon:'◇',color:'#a6abbf'},
- {id:'spark',level:2,name:'Centelha',title:'Primeira centelha',icon:'✦',color:'#ed9b75'},
- {id:'explorer',level:3,name:'Explorador',title:'Explorador de realidades',icon:'◎',color:'#6cdbd7'},
- {id:'sentinel',level:5,name:'Sentinela',title:'Sentinela dimensional',icon:'⟐',color:'#7bbdfd'},
- {id:'nova',level:8,name:'Nova estrela',title:'Herói em ascensão',icon:'✷',color:'#c799ff'},
- {id:'veteran',level:15,name:'Veterano',title:'Veterano do multiverso',icon:'✧',color:'#d7e1f1'},
- {id:'guardian',level:25,name:'Guardião',title:'Guardião do Atlas',icon:'✹',color:'#ffd27e'}
+ {id:'initiate',level:1,name:'Primeira edição',title:'Leitor iniciante',icon:'◇',color:'#a6abbf'},
+ {id:'spark',level:2,name:'Página de estreia',title:'Fã em formação',icon:'✦',color:'#ed9b75'},
+ {id:'explorer',level:3,name:'Colecionador',title:'Colecionador de histórias',icon:'◎',color:'#6cdbd7'},
+ {id:'sentinel',level:5,name:'Era clássica',title:'Fã da Era Clássica',icon:'⟐',color:'#7bbdfd'},
+ {id:'nova',level:8,name:'Era moderna',title:'Colecionador avançado',icon:'✷',color:'#c799ff'},
+ {id:'veteran',level:15,name:'Arquivo completo',title:'Colecionador veterano',icon:'✧',color:'#d7e1f1'},
+ {id:'guardian',level:25,name:'Lenda das páginas',title:'Colecionador lendário',icon:'✹',color:'#ffd27e'}
 ];
 let atlasV8State=null,atlasV8InspectId=null,v8LevelTimer=null;
 function v8Data(){
@@ -40,7 +40,7 @@ function renderV8(){
 }
 function renderV8Profile(setName=true){
  const player=v8Player(),state=v8Data(),chosen=v8Cosmetic(player),reward=rewardSnapshot().has(equippedReward)?rewardById.get(equippedReward):null;
- $('#v8ProfilePreview').innerHTML='<div class="v8-id-avatar" style="--frame:'+chosen.color+'">'+(reward?rewardBadge(reward,true,'profile-preview-medal'):'<span>'+esc(state.alias?Array.from(state.alias)[0].toUpperCase():'A')+'</span>')+'</div><div><small>NÍVEL '+player.level+' · '+esc(player.rank)+'</small><strong>'+esc(state.alias||'Minha jornada')+'</strong><span style="color:'+chosen.color+'">'+esc(chosen.title)+'</span><span>'+rewardNum(player.xp)+' XP · '+rewardNum(rewardSnapshot().size)+' troféus</span></div>';
+ $('#v8ProfilePreview').innerHTML='<div class="v8-id-avatar" style="--frame:'+chosen.color+'">'+(reward?rewardBadge(reward,true,'profile-preview-medal'):'<span>'+esc(state.alias?Array.from(state.alias)[0].toUpperCase():'A')+'</span>')+'</div><div><small>NÍVEL '+player.level+' · '+esc(player.rank)+'</small><strong>'+esc(state.alias||'Minha jornada')+'</strong><span style="color:'+chosen.color+'">'+esc(chosen.title)+'</span><span>'+rewardNum(player.xp)+' XP · '+rewardNum(rewardSnapshot().size)+' colecionáveis</span></div>';
  if(setName)$('#v8Alias').value=state.alias;
  $('#v8Cosmetics').innerHTML=atlasCosmetics.map(c=>{const won=c.level<=player.level,equipped=c.id===chosen.id;return '<button class="v8-cosmetic '+(won?'earned':'locked')+(equipped?' active':'')+'" data-v8-equip="'+c.id+'" '+(!won?'aria-disabled="true"':'')+'>'+v8Medal(c)+'<span><strong>'+esc(c.name)+'</strong><small>'+esc(c.title)+'</small></span><b>'+(equipped?'✓ Equipado':won?'Equipar':'Nível '+c.level)+'</b></button>'}).join('');
 }
@@ -75,13 +75,13 @@ function announceV8Level(oldLevel,newLevel){
 function renderV8Missions(campaigns=gameSnapshot().campaigns){
  const status=$('#v8MissionStatus').value,route=$('#v8MissionRoute').value;
  const filtered=campaigns.filter(m=>(status==='all'||status==='complete'&&m.complete||status==='active'&&m.count>0&&!m.complete||status==='pending'&&m.count===0)&&(route==='all'||route===m.route||route==='other'&&!['mcu','comics'].includes(m.route)));
- $('#missionsGrid').innerHTML=filtered.length?filtered.map(missionCard).join(''):'<p class="v8-mission-empty">Nenhuma missão neste filtro.</p>';
+ $('#missionsGrid').innerHTML=filtered.length?filtered.map(missionCard).join(''):'<p class="v8-mission-empty">Nenhum arco neste filtro.</p>';
 }
 function initAtlasV8(){
  $('#v8MissionStatus').addEventListener('change',()=>renderV8Missions());$('#v8MissionRoute').addEventListener('change',()=>renderV8Missions());
  $('#profileBtn').onclick=()=>openV8Profile();
  $('#v8Backup').onclick=()=>{closeV8Stack();$('#backupBtn').click()};
- $('#v8NameForm').addEventListener('submit',e=>{e.preventDefault();v8Data().alias=$('#v8Alias').value.trim().slice(0,24);const ok=saveV8();renderV8();$('#v8NameStatus').textContent=ok?'Codinome salvo neste navegador.':'Não foi possível salvar neste navegador.'});
+ $('#v8NameForm').addEventListener('submit',e=>{e.preventDefault();v8Data().alias=$('#v8Alias').value.trim().slice(0,24);const ok=saveV8();renderV8();$('#v8NameStatus').textContent=ok?'Nome salvo neste navegador.':'Não foi possível salvar neste navegador.'});
  document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-v8-close-inspect'))$('#v8Inspect').close();

@@ -12,7 +12,7 @@ function createApp(){
  function select(s){if(!nodes.has(s)){if(s.startsWith('#')&&!ids.has(s.slice(1)))return null;nodes.set(s,new El(s))}return nodes.get(s)}
  const doc={documentElement:new El('root'),querySelector:select,querySelectorAll:s=>s==='dialog'?[...ids].filter(id=>['details','worlds','appearance','about','backup','missions','missionDetail','gameGuide','achievements','rewards','v8Profile','v8Inspect'].includes(id)).map(id=>select('#'+id)):[],addEventListener:(k,f)=>listeners.push([k,f]),createElement:k=>new El(k)};
  const ctx=vm.createContext({document:doc,location:{pathname:'/marvel-atlas/'},window:{addEventListener(){}},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},console,confirm:()=>true,clearTimeout(){},setTimeout(){return 1}});
- for(const name of ['data.js','franchises.js','game.js','rewards.js','runtime.js','edition8.js','edition9.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),ctx,{filename:name});
+ for(const name of ['data.js','franchises.js','game.js','rewards.js','runtime.js','edition8.js','edition10.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),ctx,{filename:name});
  const run=s=>vm.runInContext(s,ctx);
  return {run,select,clickData:(key,value)=>{const b=new El('button');b.dataset[key]=value;b.hasAttribute=()=>false;for(const [type,f] of listeners)if(type==='click')f({target:{closest:()=>b}})}};
 }
@@ -24,10 +24,15 @@ assert.equal(r('activeTitles.length'),366);assert.equal(r('comicTitles.length'),
 assert.equal(r('gameSnapshot().player.level'),1);
 assert.equal(r('rewardDefs.length'),3246);
 assert.equal(r('rewardDefs.every(x=>atlasArtFamilies.includes(atlasArtForReward(x)))'),true);
-assert.equal(r("atlasArtForTitle(byId.get('eyes'))"),'feline');
-assert.equal(r("atlasArtForTitle(byId.get('im1'))"),'reactor');
+assert.equal(r("atlasArtForTitle(byId.get('eyes'))"),'wakanda');
+assert.equal(r("atlasArtForTitle(byId.get('im1'))"),'gauntlet');
 assert.equal(r("atlasArtForTitle(byId.get('ca1'))"),'valor');
 assert.ok(r("rewardBadge(rewardById.get('unit:eyes:1'))").includes('relic-unit'));
+assert.equal(r("atlasArtForTitle(byId.get('act1')) !== atlasArtForTitle(byId.get('act2'))"),true);
+assert.equal(r("atlasArtForTitle(byId.get('im1')) !== atlasArtForTitle(byId.get('im2'))"),true);
+assert.equal(r("new Set(rewardDefs.filter(x=>!x.unit).map(x=>atlasArtForReward(x))).size>=35"),true);
+assert.equal(r("new Set(rewardDefs.filter(x=>!x.unit).map(x=>JSON.stringify(atlasCoverSpec(x)))).size"),r("rewardDefs.filter(x=>!x.unit).length"));
+assert.equal(r("JSON.stringify(atlasCoverSpec(rewardById.get('unit:eyes:1'))) !== JSON.stringify(atlasCoverSpec(rewardById.get('unit:eyes:2')))"),true);
 r("toggle('ca1');toggle('im1');toggle('thor1')");
 assert.equal(r('gameSnapshot().player.level'),2);
 assert.ok(app.select('#evolutionTrack').innerHTML.includes('spark'));

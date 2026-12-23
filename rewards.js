@@ -2,14 +2,14 @@
 // No independent claim counter, random drops, or backend is required.
 const rewardEngine=(()=>{
  const tiers={
-  episode:{name:'Fragmento',metal:'bronze',color:'#d99c75',symbol:'◇'},
-  issue:{name:'Selo de edição',metal:'bronze',color:'#e4ac74',symbol:'▤'},
-  film:{name:'Emblema de cinema',metal:'silver',color:'#b8d5f5',symbol:'✦'},
-  series:{name:'Emblema de série',metal:'gold',color:'#ebc671',symbol:'◆'},
-  special:{name:'Medalha de produção',metal:'silver',color:'#bdc5e5',symbol:'✧'},
-  comic:{name:'Emblema de leitura',metal:'gold',color:'#eac773',symbol:'▤'},
-  mission:{name:'Troféu de missão',metal:'platinum',color:'#c9afff',symbol:'✶'},
-  universe:{name:'Relíquia de universo',metal:'legend',color:'#f6dc8b',symbol:'✹'}
+  episode:{name:'Cartão de episódio',metal:'bronze',color:'#d99c75',symbol:'◇'},
+  issue:{name:'Cartão de edição',metal:'bronze',color:'#e4ac74',symbol:'▤'},
+  film:{name:'Cartão de cinema',metal:'silver',color:'#b8d5f5',symbol:'✦'},
+  series:{name:'Cartão de série',metal:'gold',color:'#ebc671',symbol:'◆'},
+  special:{name:'Edição especial',metal:'silver',color:'#bdc5e5',symbol:'✧'},
+  comic:{name:'Cartão de leitura',metal:'gold',color:'#eac773',symbol:'▤'},
+  mission:{name:'Edição de arco',metal:'platinum',color:'#c9afff',symbol:'✶'},
+  universe:{name:'Edição de universo',metal:'legend',color:'#f6dc8b',symbol:'✹'}
  };
  const hash=s=>[...s].reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(0))>>>0,5381);
  function code(title){const words=title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ]/g,' ').trim().split(/\s+/).filter(w=>!['a','o','as','os','de','da','do','das','dos','the','of','and','e','t'].includes(w.toLowerCase()));return (words.length>=2?words.slice(0,2).map(w=>w[0]).join(''):words[0]?.slice(0,2)||'AT').toUpperCase()}

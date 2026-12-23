@@ -11,8 +11,8 @@ const allTitles=catalog.filter(eligible),activeTitles=allTitles.filter(x=>x.trac
 const themes=[
  ['crimson','Vermelho carmesim','Clássico','#ef405a','#170b15'],
  ['cosmic','Roxo cósmico','Multiverso','#ad7bff','#100c22'],
- ['arc','Azul arcano','Tecnológico','#46bdf8','#081c28'],
- ['gold','Dourado solar','Heroico','#edbc60','#201507']
+ ['arc','Azul editorial','Tecnológico','#46bdf8','#081c28'],
+ ['gold','Dourado clássico','Era de Ouro','#edbc60','#201507']
 ];
 const themeKeys=themes.map(t=>t[0]);
 let watched=new Set(),started=new Set(),ep={},settings={};
@@ -89,7 +89,7 @@ function refreshAfterChange(id,message,prior){queueChanges([id]);render();const 
  clearRewardNotice();
  if(delta>0){const bonus=now.campaigns.find(m=>m.complete&&!prior.campaigns.find(p=>p.id===m.id)?.complete);const up=now.player.level>prior.player.level;
  const panel=$('#xpPanel');panel.classList.remove('gained');void panel.offsetWidth;panel.classList.add('gained');
- showToast((up?'NÍVEL '+now.player.level+'! ':bonus?'MISSÃO CONCLUÍDA! ':'')+'+'+delta+' XP · '+(message||'Progresso atualizado'));
+ showToast((up?'NÍVEL '+now.player.level+'! ':bonus?'ARCO CONCLUÍDO! ':'')+'+'+delta+' XP · '+(message||'Progresso atualizado'));
  }else if(message)showToast(message);
 }
 function toggle(id){if(!allowChange())return;const x=byId.get(id);if(!eligible(x))return;const prior=gameSnapshot(),complete=!watched.has(id);if(complete){watched.add(id);started.delete(id);if(x.episodes)ep[id]=x.episodes}else{watched.delete(id);started.delete(id);delete ep[id]}refreshAfterChange(id,complete?(x.track==='comics'?'Marcado como lido.':'Marcado como assistido.'):'Movido para pendentes.',prior)}
@@ -161,7 +161,7 @@ function renderPortal(){
  $$('[data-portal-route]').forEach(b=>{const active=b.dataset.portalRoute===r;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))});
 }
 function getNext(){const entries=routeItems(route).filter(eligible),playing=entries.find(isStarted);return playing||entries.find(x=>!watched.has(x.id))}
-function rank(p){return p>=100?'LENDA DO MULTIVERSO':p>=75?'GUARDIÃO':p>=50?'VINGADOR':p>=25?'HERÓI':p>0?'EXPLORADOR':'RECRUTA'}
+function rank(p){return p>=100?'COLEÇÃO COMPLETA':p>=75?'COLECIONADOR VETERANO':p>=50?'METADE CONCLUÍDA':p>=25?'COLECIONADOR':p>0?'EM MARATONA':'INICIANTE'}
 function renderStats(){
  const n=activeTitles.length,d=activeTitles.filter(x=>watched.has(x.id)).length,w=activeTitles.filter(isStarted).length,p=100*d/n;
  $('#doneStat').textContent=d;$('#todoStat').textContent=n-d-w;$('#watchingStat').textContent=w;$('#percent').textContent=(p>0&&p<1?p.toFixed(1).replace('.',','):Math.round(p))+'%';$('#ring').style.setProperty('--pct',p+'%');$('#herocount').textContent=d+' / '+n;$('#rankLabel').textContent=rank(p);
@@ -214,8 +214,8 @@ const achievementDefs=[
  ['★','Lenda do Multiverso','Complete toda a maratona audiovisual.',activeTitles.length],
  ['▤','Primeira página','Conclua uma leitura de HQ.',1,'comics'],
  ['✧','Leitor do Multiverso','Conclua 10 leituras de HQ.',10,'comics'],
- ['◆','Missão cumprida','Conclua a primeira campanha.',1,'missions'],
- ['◎','Mestre das missões','Conclua todas as campanhas.',franchiseAtlas.campaigns.length,'missions']
+ ['◆','Primeiro arco','Conclua o primeiro arco de histórias.',1,'missions'],
+ ['◎','Todas as sagas','Conclua todos os arcos de histórias.',franchiseAtlas.campaigns.length,'missions']
 ];
 function renderAchievements(){
  const d=activeTitles.filter(x=>watched.has(x.id)).length,comicCount=comicTitles.filter(x=>watched.has(x.id)).length,missionCount=franchiseAtlas.campaigns.filter(m=>m.ids.every(id=>watched.has(id))).length;const metric=a=>a[4]==='comics'?comicCount:a[4]==='missions'?missionCount:d;const unlocked=achievementDefs.filter(a=>metric(a)>=a[3]).length;
@@ -236,9 +236,7 @@ const rewardNum=n=>n.toLocaleString('pt-BR'),rewardPageSize=24;
 let rewardType='all',rewardStatus='all',rewardQuery='',rewardSource='',rewardPageIndex=0,rewardNoticeTimer=null,lastRewardIds=readV8Recent();
 const rewardLabel=r=>r.unit?r.title+' · '+r.subtitle:r.title;
 const rewardColors=['#eb6b80','#a68cf3','#73d5ec','#e7b36c','#78d9b7','#a2b6ec'];
-function rewardBadge(r,won=true,size=''){
- return '<span class="collectible-medal illustrated-medal '+esc(r.metal)+' pattern-'+r.pattern+' '+(won?'claimed':'unclaimed')+' '+size+'" style="--medal:'+r.color+';--medal-accent:'+rewardColors[r.palette]+'" aria-hidden="true">'+atlasArtFamilyMarkup(atlasArtForReward(r),'relic-art')+(r.unit?'<span class="relic-unit">'+String(r.unit).padStart(2,'0')+'</span>':'')+'</span>'
-}
+function rewardBadge(r,won=true,size=''){return atlasComicCover(r,won,size)}
 function rewardMeter(found,total){return total?100*found/total:0}
 function renderRewardPanel(){
  const won=rewardSnapshot(),total=rewardDefs.length,eq=won.has(equippedReward)?rewardById.get(equippedReward):null;
@@ -264,7 +262,7 @@ function announceRewards(newly,delta){
  const weight={episode:1,issue:1,special:2,film:3,comic:4,series:4,mission:5,universe:6};
  const ranked=[...newly].sort((a,b)=>weight[b.kind]-weight[a.kind]||(b.unit||0)-(a.unit||0));
  const r=ranked[0];lastRewardIds=[...new Set([...ranked.map(x=>x.id),...lastRewardIds])].slice(0,12);saveV8Recent(lastRewardIds);
- const message='<div class="reward-unlock-wrap">'+rewardBadge(r,true,'unlock-medal')+'<div><small>RECOMPENSA DESBLOQUEADA</small><strong>'+esc(rewardLabel(r))+'</strong><span>'+esc(r.tier)+(newly.length>1?' · +'+(newly.length-1)+' recompensa'+(newly.length>2?'s':''):'')+(delta>0?' · +'+delta+' XP':'')+'</span><button class="reward-notice-inspect" data-v8-inspect="'+esc(r.id)+'">Inspecionar prêmio ›</button></div></div>';
+ const message='<div class="reward-unlock-wrap">'+rewardBadge(r,true,'unlock-medal')+'<div><small>RECOMPENSA DESBLOQUEADA</small><strong>'+esc(rewardLabel(r))+'</strong><span>'+esc(r.tier)+(newly.length>1?' · +'+(newly.length-1)+' recompensa'+(newly.length>2?'s':''):'')+(delta>0?' · +'+delta+' XP':'')+'</span><button class="reward-notice-inspect" data-v8-inspect="'+esc(r.id)+'">Ver edição ›</button></div></div>';
  clearRewardNotice();$('#rewardNoticeContent').innerHTML=message;$('#detailRewardNotice').innerHTML=message;$('#detailRewardNotice').hidden=!$('#details').open;$('#rewardNotice').hidden=$('#details').open;
  renderRewardPanel();
  rewardNoticeTimer=setTimeout(clearRewardNotice,7500)
@@ -283,8 +281,8 @@ function equipReward(id){
 function renderRewardGallery(){
  const won=rewardSnapshot(),eq=won.has(equippedReward)?rewardById.get(equippedReward):null;
  $('#rewardDialogSummary').textContent=rewardNum(won.size)+' de '+rewardNum(rewardDefs.length)+' recompensas conquistadas';
- $('#rewardProfilePreview').innerHTML=eq?rewardBadge(eq,true,'profile-preview-medal')+'<div><small>EMBLEMA EQUIPADO</small><strong>'+esc(rewardLabel(eq))+'</strong><button class="text-button" data-unequip-reward>Remover</button></div>':'<span class="profile-preview-empty">◆</span><div><small>SEU PERFIL</small><strong>Sem emblema equipado</strong><span>Equipe um troféu desbloqueado.</span></div>';
- const buckets=[['episode','Fragmentos'],['film','Filmes'],['series','Séries'],['special','Extras'],['comic','HQs'],['issue','Edições'],['mission','Missões'],['universe','Relíquias']];
+ $('#rewardProfilePreview').innerHTML=eq?rewardBadge(eq,true,'profile-preview-medal')+'<div><small>EMBLEMA EQUIPADO</small><strong>'+esc(rewardLabel(eq))+'</strong><button class="text-button" data-unequip-reward>Remover</button></div>':'<span class="profile-preview-empty">◆</span><div><small>SEU PERFIL</small><strong>Sem emblema equipado</strong><span>Escolha uma edição conquistada.</span></div>';
+ const buckets=[['episode','Episódios'],['film','Filmes'],['series','Séries'],['special','Extras'],['comic','HQs'],['issue','Edições'],['mission','Arcos'],['universe','Universos']];
  const counts=Object.fromEntries(buckets.map(([k])=>[k,[0,0]]));
  for(const r of rewardDefs){counts[r.kind][1]++;if(won.has(r.id))counts[r.kind][0]++}
  $('#rewardCategories').innerHTML=buckets.map(([k,label])=>'<article><strong>'+rewardNum(counts[k][0])+'</strong><span>'+esc(label)+'</span></article>').join('');
@@ -297,7 +295,7 @@ function renderRewardGallery(){
  $('#rewardPage').textContent=(rewardPageIndex+1)+' / '+pages;$('#rewardPrev').disabled=rewardPageIndex===0;$('#rewardNext').disabled=rewardPageIndex===pages-1;
  $('#rewardGrid').innerHTML=filtered.length?filtered.slice(start,start+rewardPageSize).map(r=>{
   const have=won.has(r.id),selected=have&&r.id===equippedReward;
-  return '<article class="reward-tile '+(have?'earned':'locked')+(selected?' equipped':'')+'"><div class="reward-tile-top"><span>'+esc(r.tier)+'</span><span class="reward-state">'+(have?'✓ Conquistado':'Bloqueado')+'</span></div><button type="button" class="relic-view" data-v8-inspect="'+esc(r.id)+'" aria-label="Inspecionar '+esc(rewardLabel(r))+'">'+rewardBadge(r,have,'gallery-medal')+'<span class="relic-view-hint">Inspecionar ›</span></button><strong>'+esc(r.title)+'</strong><small>'+esc(r.subtitle)+'</small>'+(have?'<button type="button" class="reward-equip" data-equip-reward="'+esc(r.id)+'" '+(selected?'disabled':'')+'>'+(selected?'✓ Equipado':'Usar no perfil')+'</button>':'<span class="reward-locked-rule">'+esc(r.requirement)+'</span>')+'</article>'
+  return '<article class="reward-tile '+(have?'earned':'locked')+(selected?' equipped':'')+'"><div class="reward-tile-top"><span>'+esc(r.tier)+'</span><span class="reward-state">'+(have?'✓ Conquistado':'Bloqueado')+'</span></div><button type="button" class="relic-view" data-v8-inspect="'+esc(r.id)+'" aria-label="Inspecionar '+esc(rewardLabel(r))+'">'+rewardBadge(r,have,'gallery-medal')+'<span class="relic-view-hint">Ver edição ›</span></button><strong>'+esc(r.title)+'</strong><small>'+esc(r.subtitle)+'</small>'+(have?'<button type="button" class="reward-equip" data-equip-reward="'+esc(r.id)+'" '+(selected?'disabled':'')+'>'+(selected?'✓ Equipado':'Usar no perfil')+'</button>':'<span class="reward-locked-rule">'+esc(r.requirement)+'</span>')+'</article>'
  }).join(''):'<div class="reward-empty"><strong>Nenhum resultado</strong><p>Altere os filtros ou acompanhe sua maratona para desbloquear recompensas.</p><button class="outline" data-rewards-open>Ver coleção</button></div>';
 }
 
@@ -306,23 +304,23 @@ function gameSnapshot(){
  const xp=campaignEngine.score(allTitles,id=>watched.has(id),id=>ep[id])+75*campaigns.filter(m=>m.complete).length;
  return {campaigns,player:campaignEngine.player(xp),rewards:rewardSnapshot()};
 }
-function missionCard(m){return '<button class="mission-card '+(m.complete?'complete':'')+'" data-mission="'+m.id+'" style="--mission:'+m.color+'"><span class="mission-emblem mission-art">'+atlasArtMission(m)+'</span><span class="mission-card-copy"><strong>'+esc(m.name)+'</strong><small>'+esc(m.desc)+'</small><span class="mission-meter"><i style="width:'+100*m.count/m.total+'%"></i></span><span class="mission-meta"><span>'+m.count+'/'+m.total+' objetivos</span><b>'+(m.complete?'✓ Concluída':'+75 XP')+'</b></span></span></button>'}
+function missionCard(m){return '<button class="mission-card '+(m.complete?'complete':'')+'" data-mission="'+m.id+'" style="--mission:'+m.color+'"><span class="mission-emblem mission-art">'+atlasArtMission(m)+'</span><span class="mission-card-copy"><strong>'+esc(m.name)+'</strong><small>'+esc(m.desc)+'</small><span class="mission-meter"><i style="width:'+100*m.count/m.total+'%"></i></span><span class="mission-meta"><span>'+m.count+'/'+m.total+' capítulos</span><b>'+(m.complete?'✓ Concluída':'+75 XP')+'</b></span></span></button>'}
 function renderGame(){
  const {campaigns,player}=gameSnapshot(),active=campaigns.find(m=>m.id===activeCampaignId)||campaigns[0];
  $('#playerLevel').textContent=player.level;$('#playerRank').textContent=player.rank;$('#playerXP').textContent=player.xp.toLocaleString('pt-BR')+' XP';$('#xpUntil').textContent=player.next+' XP para o nível '+(player.level+1);$('#xpBreakdown').textContent=player.within+'/'+player.target+' XP';$('#xpFill').style.width=100*player.within/player.target+'%';
  $('#hqBadge').textContent=comicTitles.filter(x=>watched.has(x.id)).length+'/'+comicTitles.length;
- $('#continueCampaign').textContent=active.complete?'Ver missão concluída':active.count?'Continuar missão':'Começar missão';
- $('#activeCampaign').innerHTML='<div class="active-campaign-head"><span class="campaign-token art-token" style="--mission:'+active.color+'">'+atlasArtMission(active)+'</span><div><small>MISSÃO ATIVA</small><h3>'+esc(active.name)+'</h3><span>'+active.count+'/'+active.total+' objetivos · '+(active.complete?'Concluída':'+75 XP ao completar')+'</span></div><button class="campaign-open" data-mission="'+active.id+'">Ver objetivos</button></div><div class="mission-steps">'+active.ids.map((id,i)=>{const x=byId.get(id),done=watched.has(id),next=!done&&active.ids.find(t=>!watched.has(t))===id;return '<button data-detail="'+id+'" class="mission-step '+(done?'done':next?'next':'')+'" aria-label="'+esc((done?'Concluído: ':'Objetivo: ')+x.title)+'"><span class="step-circle">'+(done?'✓':next?'▶':i+1)+'</span><span class="step-title">'+esc(x.title)+'</span></button>'}).join('')+'</div>';
+ $('#continueCampaign').textContent=getNext()?'Continuar maratona':'Ver meu checklist';
+ $('#activeCampaign').innerHTML='<div class="active-campaign-head"><span class="campaign-token art-token" style="--mission:'+active.color+'">'+atlasArtMission(active)+'</span><div><small>ARCO EM ACOMPANHAMENTO</small><h3>'+esc(active.name)+'</h3><span>'+active.count+'/'+active.total+' capítulos · '+(active.complete?'Concluída':'+75 XP ao completar')+'</span></div><button class="campaign-open" data-mission="'+active.id+'">Ver capítulos</button></div><div class="mission-steps">'+active.ids.map((id,i)=>{const x=byId.get(id),done=watched.has(id),next=!done&&active.ids.find(t=>!watched.has(t))===id;return '<button data-detail="'+id+'" class="mission-step '+(done?'done':next?'next':'')+'" aria-label="'+esc((done?'Concluído: ':'Objetivo: ')+x.title)+'"><span class="step-circle">'+atlasArtFamilyMarkup(atlasArtForTitle(x))+'<span class="step-mark">'+(done?'✓':next?'▶':i+1)+'</span></span><span class="step-title">'+esc(x.title)+'</span></button>'}).join('')+'</div>';
  const choices=campaigns.filter(m=>m.id!==active.id&&!m.complete).slice(0,3);
  $('#missionCards').innerHTML=(choices.length?choices:campaigns.slice(0,3)).map(missionCard).join('');
- renderV8Missions(campaigns);$('#missionsSummary').textContent=campaigns.filter(m=>m.complete).length+' de '+campaigns.length+' missões concluídas';
+ renderV8Missions(campaigns);$('#missionsSummary').textContent=campaigns.filter(m=>m.complete).length+' de '+campaigns.length+' arcos concluídos';
  if($('#missionDetail').open&&openCampaignId)renderMissionDetail(openCampaignId);
 }
 function openMissions(){closeMenu();$('#missions').showModal()}
 function openMission(id){if(!franchiseAtlas.campaigns.some(m=>m.id===id))return;if($('#missions').open)$('#missions').close();openCampaignId=id;renderMissionDetail(id);if(!$('#missionDetail').open)$('#missionDetail').showModal()}
 function renderMissionDetail(id){
  const m=gameSnapshot().campaigns.find(x=>x.id===id);if(!m)return;const next=m.ids.find(x=>!watched.has(x));
- $('#missionDetailBody').innerHTML='<div class="mission-detail-banner" style="--mission:'+m.color+'"><span class="campaign-token art-token">'+atlasArtMission(m)+'</span><div><h2>'+esc(m.name)+'</h2><p>'+esc(m.desc)+'</p><strong>'+m.count+'/'+m.total+' objetivos · '+(m.complete?'Concluída':'Recompensa: 75 XP')+'</strong></div></div><div class="objective-list">'+m.ids.map(id=>{const x=byId.get(id),done=watched.has(id);return '<button class="objective '+(done?'finished':'')+'" data-objective="'+id+'"><span class="objective-state">'+(done?'✓':id===next?'▶':'○')+'</span><span><strong>'+esc(x.title)+'</strong><small>'+esc(x.type)+' · '+x.year+(done?' · Concluído':'')+'</small></span><b>+'+campaignEngine.xpValue(x)+' XP</b></button>'}).join('')+'</div><div class="mission-detail-actions">'+(activeCampaignId!==m.id?'<button class="hero-button" data-activate-mission="'+m.id+'">Acompanhar missão</button>':'')+(next?'<button class="hero-button" data-objective="'+next+'">Continuar próximo objetivo</button>':'<span class="complete-message">✓ Todos os objetivos cumpridos</span>')+'</div>';
+ $('#missionDetailBody').innerHTML='<div class="mission-detail-banner" style="--mission:'+m.color+'"><span class="campaign-token art-token">'+atlasArtMission(m)+'</span><div><h2>'+esc(m.name)+'</h2><p>'+esc(m.desc)+'</p><strong>'+m.count+'/'+m.total+' capítulos · '+(m.complete?'Concluída':'Recompensa: 75 XP')+'</strong></div></div><div class="objective-list">'+m.ids.map(id=>{const x=byId.get(id),done=watched.has(id);return '<button class="objective '+(done?'finished':'')+'" data-objective="'+id+'"><span class="objective-state">'+(done?'✓':id===next?'▶':'○')+'</span><span><strong>'+esc(x.title)+'</strong><small>'+esc(x.type)+' · '+x.year+(done?' · Concluído':'')+'</small></span><b>+'+campaignEngine.xpValue(x)+' XP</b></button>'}).join('')+'</div><div class="mission-detail-actions">'+(activeCampaignId!==m.id?'<button class="hero-button" data-activate-mission="'+m.id+'">Acompanhar arco</button>':'')+(next?'<button class="hero-button" data-objective="'+next+'">Continuar próximo capítulo</button>':'<span class="complete-message">✓ Todos os capítulos cumpridos</span>')+'</div>';
 }
 
 function render(){const info=routeInfo(route);$('#trackTag').textContent=info[0];$('#sectionTitle').textContent=info[1];$('#sectionDescription').textContent=info[2];$('#catalog').style.setProperty('--theme',info[3]);$('#crumbText').textContent=info[1];$('#routeNote').innerHTML=chooseRouteNote();renderNav();renderStats();renderWorlds();renderList();renderPortal();renderAchievements();renderGame();renderRewardPanel()}
@@ -342,7 +340,7 @@ document.addEventListener('click',e=>{
  if(btn.dataset.equipReward){equipReward(btn.dataset.equipReward);return}
  if(btn.hasAttribute('data-unequip-reward')){equippedReward=null;saveSettings();renderRewardPanel();return}
  if(btn.dataset.mission){openMission(btn.dataset.mission);return}
- if(btn.dataset.activateMission){activeCampaignId=btn.dataset.activateMission;saveSettings();renderGame();$('#missionDetail').close();showToast('Missão selecionada!');return}
+ if(btn.dataset.activateMission){activeCampaignId=btn.dataset.activateMission;saveSettings();renderGame();$('#missionDetail').close();showToast('Arco selecionado!');return}
  if(btn.dataset.objective){$('#missionDetail').close();detail(btn.dataset.objective);return}
  if(btn.dataset.portalRoute){selectPortal(btn.dataset.portalRoute);return}
  if(btn.dataset.mobile){const key=btn.dataset.mobile;if(key==='home'){setMobile('home');window.scrollTo({top:0,behavior:'smooth'})}else if(key==='worlds'){openWorlds()}else if(key==='catalog'){setMobile('catalog');$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})}else if(key==='missions'){openMissions()}else if(key==='comics'){setRoute('comics');setMobile('comics')}else if(key==='progress'){$('#backupBtn').click()}return}
@@ -388,7 +386,7 @@ $('#rewardNext').onclick=()=>{rewardPageIndex++;renderRewardGallery();$('#reward
 $('#rewardClearSource').onclick=()=>{rewardSource='';rewardPageIndex=0;renderRewardGallery()};
 $('#rewardDismiss').onclick=clearRewardNotice;
 $('#achievementsBtn').onclick=$('#allAchievements').onclick=()=>{$('#achievements').showModal()};
-$('#continueCampaign').onclick=()=>openMission(activeCampaignId);
+$('#continueCampaign').onclick=()=>{const x=getNext();if(x)detail(x.id);else $('#catalog').scrollIntoView({behavior:'smooth'})};
 $('#missionBoardBtn').onclick=$('#allMissions').onclick=openMissions;
 $('#gameHelp').onclick=()=>$('#gameGuide').showModal();
 if(localMode){

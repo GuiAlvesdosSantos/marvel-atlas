@@ -54,3 +54,7 @@ Mais de 3.200 recompensas na versão atual: uma por produção concluída e por 
 - A interface da coleção permite inspecionar diretamente a arte e equipar o emblema. Missões recebem uma composição visual própria, e as personalizações de nível passam a usar as novas relíquias.
 - Nenhum identificador, valor de XP, regra de desbloqueio, rota ou chave de armazenamento foi alterado. Progressos da edição anterior são preservados.
 - Para rodar os testes de regressão, execute `node tests/progression.test.cjs`.
+
+## Edição 10 — Páginas do multiverso
+
+Direção editorial de histórias em quadrinhos, em vez de fantasia/RPG: arte narrativa original, novo índice visual de universos, sagas como arcos de histórias, capas colecionáveis de cinema, TV e HQ. As ilustrações usam três folhas de 16 motivos cada (48 imagens) com uma identidade de capa derivada do título, ano, edição, paleta, combinação de dois motivos e layout; não são pôsteres, capas oficiais nem 3.246 desenhos independentes. A arte é gerada especialmente para este projeto. As recompensas, missões e níveis mantêm IDs/condições/XP e dados locais existentes; o botão principal retoma a próxima produção da rota. Teste: `node tests/progression.test.cjs`.
