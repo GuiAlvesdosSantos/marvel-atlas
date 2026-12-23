@@ -46,3 +46,11 @@ Mais de 3.200 recompensas na versão atual: uma por produção concluída e por 
 - Sete missões temáticas opcionais adicionam troféus e o bônus de 75 XP por missão concluída. Missões novas são calculadas retroativamente, sem alterar a ordem cronológica do catálogo.
 - O codinome, o estilo equipado e a lista de troféus recentes são preferências locais; não são enviados a servidores. O backup JSON continua protegendo a maratona, não as preferências de aparência.
 - As chaves e IDs anteriores foram preservados; não é necessário redefinir o progresso existente. O catálogo audiovisual e as HQs não foram alterados nesta edição.
+
+## Edição 9 — Direção de arte cinematográfica
+
+- Cenário original de uma ruptura dimensional e 12 famílias de relíquias ilustradas, gerados para este projeto (não são pôsteres, logos ou ilustrações oficiais da Marvel). As artes são reutilizadas por tema/franquia, com numeração de episódio ou edição para distinguir unidades; ainda não há 3.246 ilustrações exclusivas.
+- As imagens WebP são locais, sem APIs ou dependências externas. O cenário e o atlas de relíquias somam aproximadamente 386 KiB. O movimento de fundo respeita a preferência do sistema por movimento reduzido.
+- A interface da coleção permite inspecionar diretamente a arte e equipar o emblema. Missões recebem uma composição visual própria, e as personalizações de nível passam a usar as novas relíquias.
+- Nenhum identificador, valor de XP, regra de desbloqueio, rota ou chave de armazenamento foi alterado. Progressos da edição anterior são preservados.
+- Para rodar os testes de regressão, execute `node tests/progression.test.cjs`.
