@@ -1,0 +1,40 @@
+# Marvel Atlas — Atlas de Universos
+
+Projeto independente de fã para organizar maratonas e leituras. Não afiliado à Marvel ou à Disney. Não distribui filmes, páginas de HQs, pôsteres, logotipos oficiais ou arquivos de vídeo. Nomes de obras e franquias são usados para identificação. O autor ainda deve definir a licença do código próprio e revisar atribuições e direitos antes da publicação pública.
+
+## Publicação gratuita no GitHub Pages
+
+1. Crie um repositório público, por exemplo `marvel-atlas`, em sua conta GitHub Free.
+2. Extraia este ZIP e envie o **conteúdo** para a raiz da branch `main` (incluindo `.nojekyll`). O `index.html` deve ficar diretamente na raiz.
+3. No repositório, abra Settings → Pages → Build and deployment.
+4. Em Source, escolha Deploy from a branch, selecione `main` e `/(root)`, depois Save.
+5. Quando a publicação terminar, abra o endereço informado pelo GitHub Pages. Não é necessário contratar hospedagem, banco de dados ou domínio próprio. A hospedagem está sujeita aos limites e termos do GitHub Pages.
+6. Para testar, marque um filme e alguns episódios, feche a página, reabra a mesma URL no mesmo perfil de navegador. Confirme que voltaram, então abra em outro navegador ou perfil: ele deve ter progresso independente.
+
+Documentação: https://docs.github.com/pt/pages/getting-started-with-github-pages
+
+## Salvamento e privacidade
+
+- A versão estática opera sem login, API ou banco de dados. A aplicação salva marcações, episódios e preferências em `localStorage`, no dispositivo de cada visitante. XP, conquistas, missões e recompensas são derivados das marcações, inclusive retroativamente. O emblema do perfil é uma preferência do navegador. Desmarcar um conteúdo bloqueia os prêmios correspondentes, sem duplicação.
+- O progresso não entra no código do repositório e não é enviado ao servidor pelo aplicativo. O servidor de hospedagem pode registrar acessos conforme sua política.
+- Outros navegadores, aparelhos, perfis ou endereços do site terão progresso independente. Se duas pessoas compartilharem o mesmo perfil de navegador e endereço, compartilharão as marcações.
+- Não confunda os dados armazenados com o cache de arquivos. Ao apagar os dados do site, usar navegação privada ou restringir o armazenamento, as marcações podem desaparecer ou não ser gravadas.
+- Use o menu de progresso para **Exportar progresso** (JSON) e **Importar backup**. Importação mescla o progresso, inclusive o exportado da versão pessoal existente.
+- Se o armazenamento falhar, o site avisa; exporte o backup antes de fechar.
+- O aplicativo não contém rastreadores próprios. Links para Disney+, JustWatch e fontes levam a sites externos, sujeitos às suas políticas.
+
+## Desenvolvimento
+
+Arquivos separados: `data.js` (audiovisual), `franchises.js` (HQs e missões), `game.js` (gamificação), `rewards.js` (recompensas colecionáveis), `app.js` (interface e persistência local), `runtime.js` (modo local), `style.css` e `index.html`. Preserve os IDs dos títulos ao corrigir ou adicionar obras, para não perder marcações em atualizações. Mantenha URLs de assets relativas.
+
+Para rodar no computador, abra um terminal na pasta do projeto, execute `python -m http.server 8000` e acesse `http://localhost:8000`. Evite abrir diretamente pelo endereço file://, cujo comportamento de armazenamento pode variar.
+
+## Escopo do catálogo
+
+A rota MCU completo integra 83 entradas do núcleo Studios/Defensores, 16 de TV associada e 5 complementos ou animações de ramos relacionados = 104 entradas. Inclui Agente Carter T1/T2 antes do One-Shot na ordem narrativa sugerida; as datas e continuidades do curta e de algumas séries são discutidas. A ordem é por produção/temporada, com notas de cortes de episódios quando disponíveis. Helstrom permanece no catálogo geral como independente. O catálogo audiovisual tem 366 entradas marcáveis; as 22 HQs são uma seleção introdutória. Não é uma garantia de exaustividade nem de disponibilidade no streaming brasileiro.
+
+Para futuras atualizações, publique os novos arquivos sem alterar a URL nem a chave de armazenamento existente.
+
+## Sala de troféus
+
+3.239 recompensas na versão atual: uma por produção concluída e por episódio/edição com contagem registrada, além de troféus por missão e por universo completo. Os emblemas são arte geométrica original em CSS e ficam disponíveis de acordo com o progresso já salvo. Use a busca e os filtros, e escolha qualquer recompensa desbloqueada para equipar no perfil.
