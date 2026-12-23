@@ -22,7 +22,7 @@ function readV8Recent(){return [...v8Data().recent]}
 function saveV8Recent(ids){v8Data().recent=[...ids];saveV8()}
 function v8Player(){return gameSnapshot().player}
 function v8Cosmetic(player){return atlasCosmetics.find(c=>c.id===v8Data().cosmetic&&c.level<=player.level)||atlasCosmetics[0]}
-function v8Medal(c,extra=''){return '<span class="v8-frame '+extra+'" style="--frame:'+c.color+'" aria-hidden="true"><i></i><b>'+c.icon+'</b></span>'}
+function v8Medal(c,extra=''){return '<span class="v8-frame v9-cosmetic-art '+extra+'" style="--frame:'+c.color+'" aria-hidden="true">'+atlasArtFamilyMarkup(atlasArtCosmetic(c))+'</span>'}
 function renderV8(){
  const player=v8Player(),state=v8Data(),selected=v8Cosmetic(player),unlocked=atlasCosmetics.filter(c=>c.level<=player.level),next=atlasCosmetics.find(c=>c.level>player.level);
  // The default profile stays anonymous and the existing equipped trophy is retained.

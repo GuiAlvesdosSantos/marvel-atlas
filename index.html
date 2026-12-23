@@ -5,9 +5,10 @@
 <meta name="theme-color" content="#101118">
 <meta name="description" content="Seu atlas pessoal de filmes, séries, animações e universos Marvel.">
 <title>Marvel Atlas — Minha maratona</title>
-<link rel="stylesheet" href="style.css?v=8">
-<link rel="stylesheet" href="edition8.css?v=8">
-<script src="data.js?v=8" defer></script><script src="franchises.js?v=8" defer></script><script src="game.js?v=8" defer></script><script src="rewards.js?v=8" defer></script><script src="runtime.js?v=8" defer></script><script src="edition8.js?v=8" defer></script><script src="app.js?v=8" defer></script>
+<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="edition8.css?v=9">
+<link rel="stylesheet" href="edition9.css?v=9">
+<script src="data.js?v=9" defer></script><script src="franchises.js?v=9" defer></script><script src="game.js?v=9" defer></script><script src="rewards.js?v=9" defer></script><script src="runtime.js?v=9" defer></script><script src="edition8.js?v=9" defer></script><script src="edition9.js?v=9" defer></script><script src="app.js?v=9" defer></script>
 </head>
 <body>
 <div class="shell">
@@ -48,7 +49,7 @@
  <div class="evolution-footer"><span id="evolutionCount"></span><button class="text-button" data-v8-profile>Ver personalização</button></div>
 </section>
 <section class="reward-panel" id="rewardPanel" aria-label="Coleção de recompensas">
- <div class="reward-panel-head"><div><h2>Sala de troféus</h2><p>Uma recompensa para cada conquista da sua jornada.</p></div><button class="reward-collection-btn" data-rewards-open>Ver coleção</button></div>
+ <div class="reward-panel-head"><div><h2>Sala de relíquias</h2><p>Uma recompensa para cada conquista da sua jornada.</p></div><button class="reward-collection-btn" data-rewards-open>Ver coleção</button></div>
  <div class="reward-overview"><div class="reward-collection-stat"><span>COLECIONADOS</span><strong id="rewardTotal">0</strong><small id="rewardTotalLabel">de 0 recompensas</small><div class="reward-meter"><i id="rewardMeter"></i></div></div><div class="reward-display" id="rewardDisplay"></div></div>
  <div class="reward-panel-foot"><span id="rewardEquippedLabel">Escolha um emblema para seu perfil.</span><button class="text-button" data-rewards-open>Personalizar coleção</button></div>
 </section>
@@ -126,7 +127,7 @@
 <dialog id="achievements"><div class="dialog-head"><span class="overline">SUAS CONQUISTAS</span><button class="close" data-close aria-label="Fechar">×</button></div><h2>Hall de heróis</h2><p id="achievementSummary"></p><div id="achievementGrid" class="achievement-grid"></div></dialog>
 <dialog id="rewards" class="reward-dialog" aria-labelledby="rewardHeading">
  <div class="dialog-head"><span class="overline">COLEÇÃO PESSOAL</span><button class="close" data-close aria-label="Fechar coleção">×</button></div>
- <div class="reward-dialog-hero"><div><h2 id="rewardHeading">Sala de troféus</h2><p id="rewardDialogSummary"></p></div><div id="rewardProfilePreview" class="reward-profile-preview"></div></div>
+ <div class="reward-dialog-hero"><div><h2 id="rewardHeading">Sala de relíquias</h2><p id="rewardDialogSummary"></p></div><div id="rewardProfilePreview" class="reward-profile-preview"></div></div>
  <div id="rewardCategories" class="reward-category-stats"></div>
  <div class="reward-filters"><label class="reward-search"><span>⌕</span><input type="search" id="rewardSearch" aria-label="Buscar recompensa" placeholder="Filme, série, episódio…" autocomplete="off"></label><label><span>Tipo</span><select id="rewardType"><option value="all">Todos</option><option value="film">Filmes</option><option value="series">Séries e temporadas</option><option value="episode">Episódios</option><option value="special">Curtas e outras produções</option><option value="comic">HQs completas</option><option value="issue">Edições de HQ</option><option value="mission">Missões</option><option value="universe">Universos</option></select></label><label><span>Status</span><select id="rewardStatus"><option value="all">Todos</option><option value="won">Desbloqueados</option><option value="locked">Bloqueados</option></select></label></div>
  <div class="reward-specific" id="rewardSpecific" hidden><span id="rewardSpecificTitle"></span><button id="rewardClearSource" class="text-button">Limpar filtro</button></div>
