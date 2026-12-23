@@ -84,6 +84,7 @@ function saveSettings(){try{localStorage.setItem(SETTINGS,JSON.stringify({route,
 function refreshAfterChange(id,message,prior){queueChanges([id]);render();const x=byId.get(id);if(detailId===id&&$('#details').open)renderDetail(x);
  const now=gameSnapshot(),delta=prior?now.player.xp-prior.player.xp:0;
  const newly=prior?rewardEngine.gained(rewardDefs,prior.rewards,now.rewards):[];
+ if(prior&&now.player.level>prior.player.level)announceV8Level(prior.player.level,now.player.level);
  if(newly.length){const panel=$('#xpPanel');panel.classList.remove('gained');void panel.offsetWidth;panel.classList.add('gained');$('#toast').classList.remove('show');announceRewards(newly,delta);return}
  clearRewardNotice();
  if(delta>0){const bonus=now.campaigns.find(m=>m.complete&&!prior.campaigns.find(p=>p.id===m.id)?.complete);const up=now.player.level>prior.player.level;
@@ -232,7 +233,7 @@ const rewardDefs=rewardEngine.create(allTitles,franchiseAtlas.campaigns,rewardUn
 const rewardById=new Map(rewardDefs.map(r=>[r.id,r]));
 const rewardSnapshot=()=>rewardEngine.snapshot(rewardDefs,id=>watched.has(id),id=>ep[id]||0);
 const rewardNum=n=>n.toLocaleString('pt-BR'),rewardPageSize=24;
-let rewardType='all',rewardStatus='all',rewardQuery='',rewardSource='',rewardPageIndex=0,rewardNoticeTimer=null,lastRewardIds=[];
+let rewardType='all',rewardStatus='all',rewardQuery='',rewardSource='',rewardPageIndex=0,rewardNoticeTimer=null,lastRewardIds=readV8Recent();
 const rewardLabel=r=>r.unit?r.title+' · '+r.subtitle:r.title;
 const rewardColors=['#eb6b80','#a68cf3','#73d5ec','#e7b36c','#78d9b7','#a2b6ec'];
 function rewardBadge(r,won=true,size=''){
@@ -250,7 +251,7 @@ function renderRewardPanel(){
  $('#rewardEquippedLabel').textContent=eq?'Emblema equipado: '+rewardLabel(eq):'Escolha um emblema desbloqueado para o perfil.';
  const base=localMode?'A':'G';
  for(const el of [$('#profileBtn'),$('.profile-mark')]){el.innerHTML=eq?rewardBadge(eq,true,'avatar-medal'):base;el.title=eq?'Emblema equipado: '+rewardLabel(eq):'Minha jornada';el.classList.toggle('has-reward',!!eq)}
- if($('#rewards').open)renderRewardGallery()
+ if($('#rewards').open)renderRewardGallery();renderV8();
 }
 function detailRewards(x){
  if(!eligible(x))return '';
@@ -262,8 +263,8 @@ function clearRewardNotice(){clearTimeout(rewardNoticeTimer);$('#rewardNotice').
 function announceRewards(newly,delta){
  const weight={episode:1,issue:1,special:2,film:3,comic:4,series:4,mission:5,universe:6};
  const ranked=[...newly].sort((a,b)=>weight[b.kind]-weight[a.kind]||(b.unit||0)-(a.unit||0));
- const r=ranked[0];lastRewardIds=[...ranked.map(x=>x.id),...lastRewardIds].slice(0,12);
- const message='<div class="reward-unlock-wrap">'+rewardBadge(r,true,'unlock-medal')+'<div><small>RECOMPENSA DESBLOQUEADA</small><strong>'+esc(rewardLabel(r))+'</strong><span>'+esc(r.tier)+(newly.length>1?' · +'+(newly.length-1)+' recompensa'+(newly.length>2?'s':''):'')+(delta>0?' · +'+delta+' XP':'')+'</span></div></div>';
+ const r=ranked[0];lastRewardIds=[...new Set([...ranked.map(x=>x.id),...lastRewardIds])].slice(0,12);saveV8Recent(lastRewardIds);
+ const message='<div class="reward-unlock-wrap">'+rewardBadge(r,true,'unlock-medal')+'<div><small>RECOMPENSA DESBLOQUEADA</small><strong>'+esc(rewardLabel(r))+'</strong><span>'+esc(r.tier)+(newly.length>1?' · +'+(newly.length-1)+' recompensa'+(newly.length>2?'s':''):'')+(delta>0?' · +'+delta+' XP':'')+'</span><button class="reward-notice-inspect" data-v8-inspect="'+esc(r.id)+'">Inspecionar prêmio ›</button></div></div>';
  clearRewardNotice();$('#rewardNoticeContent').innerHTML=message;$('#detailRewardNotice').innerHTML=message;$('#detailRewardNotice').hidden=!$('#details').open;$('#rewardNotice').hidden=$('#details').open;
  renderRewardPanel();
  rewardNoticeTimer=setTimeout(clearRewardNotice,7500)
@@ -296,7 +297,7 @@ function renderRewardGallery(){
  $('#rewardPage').textContent=(rewardPageIndex+1)+' / '+pages;$('#rewardPrev').disabled=rewardPageIndex===0;$('#rewardNext').disabled=rewardPageIndex===pages-1;
  $('#rewardGrid').innerHTML=filtered.length?filtered.slice(start,start+rewardPageSize).map(r=>{
   const have=won.has(r.id),selected=have&&r.id===equippedReward;
-  return '<article class="reward-tile '+(have?'earned':'locked')+(selected?' equipped':'')+'"><div class="reward-tile-top"><span>'+esc(r.tier)+'</span><span class="reward-state">'+(have?'✓ Conquistado':'Bloqueado')+'</span></div>'+rewardBadge(r,have,'gallery-medal')+'<strong>'+esc(r.title)+'</strong><small>'+esc(r.subtitle)+'</small>'+(have?'<button type="button" class="reward-equip" data-equip-reward="'+esc(r.id)+'" '+(selected?'disabled':'')+'>'+(selected?'✓ Equipado':'Usar no perfil')+'</button>':'<span class="reward-locked-rule">'+esc(r.requirement)+'</span>')+'</article>'
+  return '<article class="reward-tile '+(have?'earned':'locked')+(selected?' equipped':'')+'"><div class="reward-tile-top"><span>'+esc(r.tier)+'</span><span class="reward-state">'+(have?'✓ Conquistado':'Bloqueado')+'</span></div>'+rewardBadge(r,have,'gallery-medal')+'<strong>'+esc(r.title)+'</strong><small>'+esc(r.subtitle)+'</small>'+(have?'<button type="button" class="reward-equip" data-equip-reward="'+esc(r.id)+'" '+(selected?'disabled':'')+'>'+(selected?'✓ Equipado':'Usar no perfil')+'</button>':'<span class="reward-locked-rule">'+esc(r.requirement)+'</span>')+'<button class="v8-inspect-link" data-v8-inspect="'+esc(r.id)+'">Inspecionar ›</button></article>'
  }).join(''):'<div class="reward-empty"><strong>Nenhum resultado</strong><p>Altere os filtros ou acompanhe sua maratona para desbloquear recompensas.</p><button class="outline" data-rewards-open>Ver coleção</button></div>';
 }
 
@@ -314,7 +315,7 @@ function renderGame(){
  $('#activeCampaign').innerHTML='<div class="active-campaign-head"><span class="campaign-token" style="--mission:'+active.color+'">'+active.icon+'</span><div><small>MISSÃO ATIVA</small><h3>'+esc(active.name)+'</h3><span>'+active.count+'/'+active.total+' objetivos · '+(active.complete?'Concluída':'+75 XP ao completar')+'</span></div><button class="campaign-open" data-mission="'+active.id+'">Ver objetivos</button></div><div class="mission-steps">'+active.ids.map((id,i)=>{const x=byId.get(id),done=watched.has(id),next=!done&&active.ids.find(t=>!watched.has(t))===id;return '<button data-detail="'+id+'" class="mission-step '+(done?'done':next?'next':'')+'" aria-label="'+esc((done?'Concluído: ':'Objetivo: ')+x.title)+'"><span class="step-circle">'+(done?'✓':next?'▶':i+1)+'</span><span class="step-title">'+esc(x.title)+'</span></button>'}).join('')+'</div>';
  const choices=campaigns.filter(m=>m.id!==active.id&&!m.complete).slice(0,3);
  $('#missionCards').innerHTML=(choices.length?choices:campaigns.slice(0,3)).map(missionCard).join('');
- $('#missionsGrid').innerHTML=campaigns.map(missionCard).join('');$('#missionsSummary').textContent=campaigns.filter(m=>m.complete).length+' de '+campaigns.length+' missões concluídas';
+ renderV8Missions(campaigns);$('#missionsSummary').textContent=campaigns.filter(m=>m.complete).length+' de '+campaigns.length+' missões concluídas';
  if($('#missionDetail').open&&openCampaignId)renderMissionDetail(openCampaignId);
 }
 function openMissions(){closeMenu();$('#missions').showModal()}
@@ -367,7 +368,7 @@ $('#portalMotion').onclick=()=>{motionPaused=!motionPaused;saveSettings();render
 $('#menuBtn').onclick=()=>$('#sidebar').classList.contains('open')?closeMenu():openMenu();$('#shade').onclick=closeMenu;
 $('#brand').onclick=e=>{e.preventDefault();setRoute('all');setMobile('home');window.scrollTo({top:0,behavior:'smooth'})};
 $('#aboutBtn').onclick=$('#sourcesBtn').onclick=()=>{closeMenu();$('#about').showModal()};
-$('#profileBtn').onclick=$('#backupBtn').onclick=()=>{closeMenu();$('#backupMsg').textContent='';$('#backup').showModal()};
+$('#backupBtn').onclick=()=>{closeMenu();$('#backupMsg').textContent='';$('#backup').showModal()};
 function openWorlds(){closeMenu();$('#worlds').showModal()}
 $('#sideWorlds').onclick=$('#exploreHero').onclick=openWorlds;
 $('#appearanceBtn').onclick=()=>{renderThemes();$('#appearance').showModal()};
@@ -376,7 +377,7 @@ $('#expandAll').onclick=()=>{collapsed.clear();renderList()};
 $('#exportBtn').onclick=()=>{const b=new Blob([JSON.stringify({app:'Marvel Atlas',version:2,exportedAt:new Date().toISOString(),watched:[...watched],started:[...started],episodes:ep},null,2)],{type:'application/json'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download='marvel-atlas-progresso.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('#backupMsg').textContent='Backup gerado.'};
 $('#importBtn').onclick=()=>$('#importFile').click();
 $('#importFile').onchange=async e=>{if(!allowChange()){e.target.value='';return}const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data.app!=='Marvel Atlas'||!Array.isArray(data.watched)||!data.watched.every(x=>typeof x==='string'))throw Error();if(!confirm('Mesclar o progresso deste arquivo com o atual?'))return;const accepted=data.watched.filter(id=>eligible(byId.get(id)));accepted.forEach(id=>{watched.add(id);started.delete(id)});if(Array.isArray(data.started))data.started.filter(id=>eligible(byId.get(id))&&!watched.has(id)).forEach(id=>started.add(id));if(data.episodes&&typeof data.episodes==='object')Object.entries(data.episodes).forEach(([id,value])=>{const x=byId.get(id);if(eligible(x)&&x.episodes&&Number.isFinite(value)){ep[id]=Math.min(x.episodes,Math.max(ep[id]||0,Math.floor(value)));if(ep[id]>=x.episodes){watched.add(id);started.delete(id)}else if(ep[id]>0&&!watched.has(id))started.add(id)}});queueChanges(allTitles.filter(x=>watched.has(x.id)||started.has(x.id)).map(x=>x.id));render();$('#backupMsg').textContent=localMode?(syncState==='saved'?'Backup importado e salvo neste navegador.':'Backup importado, mas o navegador não deixou salvar. Exporte antes de sair.'):'Backup importado. Aguarde a confirmação da sincronização.'}catch(e){$('#backupMsg').textContent='Não foi possível importar. Escolha um backup JSON válido do Marvel Atlas.'}finally{e.target.value=''}};
-$('#resetBtn').onclick=()=>{if(!allowChange()||!confirm(localMode?'Tem certeza? Isso apaga todas as marcações deste navegador.':'Tem certeza? Isso apaga todas as marcações da sua conta.'))return;watched.clear();started.clear();ep={};queueChanges(allTitles.map(x=>x.id));render();$('#backupMsg').textContent=localMode?(syncState==='saved'?'Progresso zerado neste navegador.':'Falha ao salvar o progresso zerado.'):'Progresso zerado. Aguarde a confirmação da sincronização.'};
+$('#resetBtn').onclick=()=>{if(!allowChange()||!confirm(localMode?'Tem certeza? Isso apaga todas as marcações deste navegador.':'Tem certeza? Isso apaga todas as marcações da sua conta.'))return;watched.clear();started.clear();ep={};lastRewardIds=[];saveV8Recent([]);queueChanges(allTitles.map(x=>x.id));render();$('#backupMsg').textContent=localMode?(syncState==='saved'?'Progresso zerado neste navegador.':'Falha ao salvar o progresso zerado.'):'Progresso zerado. Aguarde a confirmação da sincronização.'};
 $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){d.close();detailId=null}}));document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 $('#syncStatus').onclick=$('#retrySync').onclick=retrySync;
 $('#rewardSearch').addEventListener('input',e=>{rewardQuery=e.target.value;rewardPageIndex=0;renderRewardGallery()});
@@ -397,4 +398,4 @@ if(localMode){
  $('#syncText').textContent='Carregando progresso local…';
  $('#gameProgressNote').textContent='O progresso salvo neste navegador determina as conquistas, os emblemas e o XP.';
 }
-document.documentElement.dataset.theme=theme;renderThemes();render();initSync()
+document.documentElement.dataset.theme=theme;initAtlasV8();renderThemes();render();initSync()

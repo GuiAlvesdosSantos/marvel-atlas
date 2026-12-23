@@ -37,4 +37,12 @@ Para futuras atualizações, publique os novos arquivos sem alterar a URL nem a 
 
 ## Sala de troféus
 
-3.239 recompensas na versão atual: uma por produção concluída e por episódio/edição com contagem registrada, além de troféus por missão e por universo completo. Os emblemas são arte geométrica original em CSS e ficam disponíveis de acordo com o progresso já salvo. Use a busca e os filtros, e escolha qualquer recompensa desbloqueada para equipar no perfil.
+Mais de 3.200 recompensas na versão atual: uma por produção concluída e por episódio/edição com contagem registrada, além de troféus por missão e por universo completo. Os emblemas são arte geométrica original em CSS e ficam disponíveis de acordo com o progresso já salvo. Use a busca e os filtros, e escolha qualquer recompensa desbloqueada para equipar no perfil.
+
+## Edição 8 — Identidade e evolução
+
+- O painel de campanha ganhou novas camadas visuais, uma trilha de sete estilos de perfil e fichas de troféus que podem ser inspecionadas antes ou depois do desbloqueio.
+- As molduras e os títulos de perfil são concedidos nos níveis 1, 2, 3, 5, 8, 15 e 25. A regra de XP continua a mesma: desfazer uma marcação pode bloquear novamente a recompensa e o estilo volta ao padrão se o nível não for suficiente.
+- Sete missões temáticas opcionais adicionam troféus e o bônus de 75 XP por missão concluída. Missões novas são calculadas retroativamente, sem alterar a ordem cronológica do catálogo.
+- O codinome, o estilo equipado e a lista de troféus recentes são preferências locais; não são enviados a servidores. O backup JSON continua protegendo a maratona, não as preferências de aparência.
+- As chaves e IDs anteriores foram preservados; não é necessário redefinir o progresso existente. O catálogo audiovisual e as HQs não foram alterados nesta edição.

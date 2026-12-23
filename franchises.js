@@ -44,3 +44,14 @@ franchiseAtlas.campaigns=[
  {id:'reality',name:'Realidades em colisão',desc:'Dois grandes eventos dos quadrinhos.',icon:'◇',color:'#79bcfe',route:'comics',ids:['hq-sw84','hq-sw15']},
  {id:'lego',name:'Mundo em blocos',desc:'Comece pelas três primeiras aventuras LEGO catalogadas.',icon:'▦',color:'#ffba48',route:'lego',ids:catalog.filter(x=>x.track==='lego').slice(0,3).map(x=>x.id)}
 ];
+
+// Edition 8: optional themed side campaigns, independent of the viewing order.
+franchiseAtlas.campaigns.push(
+ {id:'atlas8-iron',name:'Legado de armadura',desc:'Reúna os três filmes solo do Homem de Ferro.',icon:'⟐',color:'#ec9b64',route:'mcu',ids:['im1','im2','im3']},
+ {id:'atlas8-space',name:'Patrulha cósmica',desc:'Complete a trilogia dos Guardiões da Galáxia.',icon:'✷',color:'#be9dff',route:'mcu',ids:['gotg1','gotg2','gotg3']},
+ {id:'atlas8-assem',name:'A longa batalha',desc:'Percorra os quatro primeiros filmes dos Vingadores.',icon:'✦',color:'#78bfff',route:'mcu',ids:['av1','av2','av3','av4']},
+ {id:'atlas8-magic',name:'Além do tempo',desc:'Explore os dois filmes do Doutor Estranho e as duas temporadas de Loki.',icon:'◎',color:'#73d2bd',route:'mcu',ids:['ds1','loki1','ds2','loki2']},
+ {id:'atlas8-night',name:'Caçadores noturnos',desc:'Complete a trilogia de Blade.',icon:'◇',color:'#a199ed',route:'blade',ids:['blade1','blade2','blade3']},
+ {id:'atlas8-symbiote',name:'Vínculo simbiótico',desc:'Complete os três filmes de Venom.',icon:'✧',color:'#c2cbdc',route:'sony',ids:['venom1','venom2','venom3']},
+ {id:'atlas8-90',name:'Sábado de manhã',desc:'Reviva as cinco temporadas da série animada clássica dos X-Men.',icon:'✕',color:'#ffca73',route:'a90',ids:['xa1','xa2','xa3','xa4','xa5']}
+);

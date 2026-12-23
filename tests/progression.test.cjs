@@ -1,0 +1,44 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),path=require('path');
+const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
+const store=new Map();
+function createApp(){
+ const nodes=new Map(),listeners=[];
+ class El{
+  constructor(key){this.key=key;this.dataset={};this.style={setProperty:(k,v)=>this.style[k]=v};this.classes=new Set();this.classList={add:x=>this.classes.add(x),remove:x=>this.classes.delete(x),contains:x=>this.classes.has(x),toggle:(x,on)=>{const use=on===undefined?!this.classes.has(x):on;if(use)this.classes.add(x);else this.classes.delete(x);return use}};this.children=[];this.attrs={};this.value=key==='#v8MissionStatus'||key==='#v8MissionRoute'?'all':'';this.open=false;this._inner='';}
+  set innerHTML(v){this._inner=v}get innerHTML(){return this._inner}
+  addEventListener(t,f){this[t]=f}setAttribute(k,v){this.attrs[k]=v}removeAttribute(k){delete this.attrs[k]}showModal(){this.open=true}close(){this.open=false}append(el){nodes.set('#'+el.id,el);this.children.push(el)}remove(){nodes.delete('#'+this.id)}scrollIntoView(){}focus(){}click(){this.onclick?.()}get offsetWidth(){return 100}
+ }
+ function select(s){if(!nodes.has(s)){if(s.startsWith('#')&&!ids.has(s.slice(1)))return null;nodes.set(s,new El(s))}return nodes.get(s)}
+ const doc={documentElement:new El('root'),querySelector:select,querySelectorAll:s=>s==='dialog'?[...ids].filter(id=>['details','worlds','appearance','about','backup','missions','missionDetail','gameGuide','achievements','rewards','v8Profile','v8Inspect'].includes(id)).map(id=>select('#'+id)):[],addEventListener:(k,f)=>listeners.push([k,f]),createElement:k=>new El(k)};
+ const ctx=vm.createContext({document:doc,location:{pathname:'/marvel-atlas/'},window:{addEventListener(){}},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},console,confirm:()=>true,clearTimeout(){},setTimeout(){return 1}});
+ for(const name of ['data.js','franchises.js','game.js','rewards.js','runtime.js','edition8.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),ctx,{filename:name});
+ const run=s=>vm.runInContext(s,ctx);
+ return {run,select,clickData:(key,value)=>{const b=new El('button');b.dataset[key]=value;b.hasAttribute=()=>false;for(const [type,f] of listeners)if(type==='click')f({target:{closest:()=>b}})}};
+}
+let app=createApp(),r=app.run;
+assert.equal(r('atlasCosmetics.length'),7);
+assert.equal(r('franchiseAtlas.campaigns.length'),16);
+assert.equal(r('franchiseAtlas.campaigns.every(m=>m.ids.length&&m.ids.every(id=>eligible(byId.get(id))))'),true);
+assert.equal(r('activeTitles.length'),366);assert.equal(r('comicTitles.length'),22);
+assert.equal(r('gameSnapshot().player.level'),1);
+assert.equal(r('rewardDefs.length'),3246);
+r("toggle('ca1');toggle('im1');toggle('thor1')");
+assert.equal(r('gameSnapshot().player.level'),2);
+assert.ok(app.select('#evolutionTrack').innerHTML.includes('spark'));
+app.clickData('v8Cosmetic','spark');app.clickData('v8Equip','spark');
+assert.equal(r("v8Cosmetic(v8Player()).id"),'spark');
+app.select('#v8Alias').value='Agente Atlas';app.select('#v8NameForm').submit({preventDefault(){}});
+assert.equal(r('v8Data().alias'),'Agente Atlas');
+app.clickData('v8Inspect','title:ca1');assert.equal(app.select('#v8Inspect').open,true);
+assert.ok(app.select('#v8InspectBody').innerHTML.includes('Conquistado'));
+app.clickData('v8RewardEquip','title:ca1');assert.equal(r('equippedReward'),'title:ca1');
+r("changeEpisodes('act1',1)");assert.equal(r("rewardSnapshot().has('unit:act1:1')"),true);
+app=createApp();r=app.run;
+assert.equal(r('v8Data().alias'),'Agente Atlas');assert.equal(r('v8Data().cosmetic'),'spark');assert.equal(r('equippedReward'),'title:ca1');assert.equal(r('watched.size'),3);assert.equal(r("countEp(byId.get('act1'))"),1);
+assert.ok(r('lastRewardIds.length>0'));
+r("toggle('thor1')");assert.equal(r('v8Cosmetic(v8Player()).id'),'initiate');
+r("toggle('thor1')");assert.equal(r('v8Cosmetic(v8Player()).id'),'spark');
+r("toggle('im2');toggle('im3')");assert.equal(r("rewardSnapshot().has('mission:atlas8-iron')"),true);
+r("$('#v8MissionStatus').value='complete';renderV8Missions()");assert.ok(app.select('#missionsGrid').innerHTML.includes('Legado de armadura'));
+console.log('PASS: 366 AV, 22 HQ, 16 valid missions, 3246 rewards, profile persistence, XP, equipment, episode reward, removal and restored unlock, filters.');
