@@ -5,7 +5,7 @@ const atlasArtFamilies=[
  'microverse','science','eclipse','impact','dossier','noir','arrow','team','helmet','blocks','archive','film','rift','meteor','clock','burst',
  'street','spy','pilot','armor','mystic','runner','strongman','spacecrew','martial','cityhero','vigilante','experiment','aviator','mercenary','hunter','youngteam'
 ];
-const atlasArtTracks={all:'team',official:'team',linked:'team',mcu:'team',tv:'dossier',fox:'mutation',raimi:'web',webb:'street',sony:'symbiote',verse:'glitch',ff:'science',blade:'eclipse',other:'noir',a90:'burst',anim:'youngteam',lego:'blocks',rising:'youngteam',motion:'archive',imprint:'film',extra:'film',variants:'archive',future:'rift',archive:'archive',comics:'archive'};
+const atlasArtTracks={all:'rift',official:'valor',linked:'aviator',mcu:'team',tv:'dossier',fox:'mutation',raimi:'web',webb:'street',sony:'symbiote',verse:'glitch',ff:'science',blade:'eclipse',other:'noir',a90:'burst',anim:'youngteam',lego:'blocks',rising:'youngteam',motion:'archive',imprint:'film',extra:'film',variants:'archive',future:'rift',archive:'archive',comics:'archive'};
 const atlasArtMissions={first:'aviator',peggy:'radio',assemble:'team',raimi:'web',mutants:'mutation',origins:'archive',infinity:'meteor',reality:'rift',lego:'blocks','atlas8-iron':'armor','atlas8-space':'spacecrew','atlas8-assem':'team','atlas8-magic':'clock','atlas8-night':'hunter','atlas8-symbiote':'symbiote','atlas8-90':'experiment'};
 // Curated images for core MCU and classic crossovers; sequels and seasons intentionally change the composition.
 const atlasTitleArt={
