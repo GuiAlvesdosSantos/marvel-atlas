@@ -22,8 +22,8 @@ const rewardEngine=(()=>{
    add({id:'title:'+x.id,source:x.id,track:x.track,kind:k,title:x.title,subtitle:x.type+(x.year?' · '+x.year:''),mark,requirement:'Conclua '+x.title});
    const total=Math.max(0,Math.floor(Number(x.episodes)||0));
    for(let n=1;n<=total;n++){
-    const issue=x.track==='comics',label=issue?'Edição':'Episódio';
-    add({id:'unit:'+x.id+':'+n,source:x.id,track:x.track,kind:issue?'issue':'episode',title:label+' '+String(n).padStart(2,'0'),subtitle:x.title,mark:String(n).padStart(2,'0'),code:mark,unit:n,requirement:(issue?'Leia a edição ':'Assista ao episódio ')+n+' de '+x.title})
+    const issue=x.track==='comics',label=issue?'Edição':'Episódio',number=issue&&typeof atlasIssueNumber==='function'?atlasIssueNumber(x,n):n;
+    add({id:'unit:'+x.id+':'+n,source:x.id,track:x.track,kind:issue?'issue':'episode',title:label+' '+(issue?'#':'')+String(number).padStart(2,'0'),subtitle:x.title,mark:String(number).padStart(2,'0'),code:mark,unit:n,requirement:(issue?'Leia a edição ':'Assista ao episódio ')+number+' de '+x.title})
    }
   }
   for(const m of campaigns)add({id:'mission:'+m.id,source:m.id,track:m.route,kind:'mission',title:m.name,subtitle:m.ids.length+' objetivos',mark:code(m.name),ids:m.ids,requirement:'Conclua todos os objetivos da missão '+m.name});
@@ -39,3 +39,4 @@ const rewardEngine=(()=>{
  function gained(defs,before,after){return defs.filter(r=>after.has(r.id)&&!before.has(r.id))}
  return {tiers,create,unlocked,snapshot,gained}
 })();
+

@@ -2,6 +2,12 @@
 
 Projeto independente de fã para organizar maratonas e leituras. Não afiliado à Marvel ou à Disney. Não distribui filmes, páginas de HQs, pôsteres, logotipos oficiais ou arquivos de vídeo. Nomes de obras e franquias são usados para identificação. O autor ainda deve definir a licença do código próprio e revisar atribuições e direitos antes da publicação pública.
 
+## Edição 11: catálogo expandido
+- 371 produções audiovisuais elegíveis e 123 guias de HQs (recortes e arcos).
+- 62.213 edições bibliográficas individuais em 13.715 registros de séries/revistas, incluindo coletâneas. Acervo em `hq.html`, desde 1939; metadados GCD/GCData sob CC BY-SA 4.0. Consulte [a metodologia e licença](hq-data/README.md).
+- Guias separam Terra-616, Ultimate original e moderno, realidades alternativas, quadrinhos ligados a animações e MCU. Conexões distinguem inspiração de continuação e prelúdio; não constituem uma cronologia interna exaustiva.
+- Filtros de animações por continuidade/ciclo; paginação; progresso do acervo local por ID bibliográfico, separado dos guias. O backup da página principal inclui ambos. Nenhuma alteração nos identificadores antigos.
+
 ## Publicação gratuita no GitHub Pages
 
 1. Crie um repositório público, por exemplo `marvel-atlas`, em sua conta GitHub Free.
@@ -58,3 +64,4 @@ Mais de 3.200 recompensas na versão atual: uma por produção concluída e por 
 ## Edição 10 — Páginas do multiverso
 
 Direção editorial de histórias em quadrinhos, em vez de fantasia/RPG: arte narrativa original, novo índice visual de universos, sagas como arcos de histórias, capas colecionáveis de cinema, TV e HQ. As ilustrações usam três folhas de 16 motivos cada (48 imagens) com uma identidade de capa derivada do título, ano, edição, paleta, combinação de dois motivos e layout; não são pôsteres, capas oficiais nem 3.246 desenhos independentes. A arte é gerada especialmente para este projeto. As recompensas, missões e níveis mantêm IDs/condições/XP e dados locais existentes; o botão principal retoma a próxima produção da rota. Teste: `node tests/progression.test.cjs`.
+

@@ -3,6 +3,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const localMode=typeof ATLAS_MODE==='undefined'||ATLAS_MODE==='local';
 // Namespace the project path as Pages repositories can share a single origin.
 const LOCAL_KEY='atlas-universos-marvel-local-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'');
+const ARCHIVE_KEY=LOCAL_KEY.replace('local-v1','archive-v1');
 const KEY='marvel-atlas-progress-v1', EXTRA='marvel-atlas-progress-extra-v2',SETTINGS=localMode?LOCAL_KEY+':settings':'marvel-atlas-settings-v1';
 const OUTBOX='marvel-atlas-sync-outbox-v4',MIGRATED='marvel-atlas-account-synced-v4';
 const byId=new Map(catalog.map(x=>[x.id,x]));
@@ -24,11 +25,13 @@ if(Array.isArray(savedExtra.started))started=new Set(savedExtra.started.filter(i
 if(savedExtra.episodes&&typeof savedExtra.episodes==='object')for(const [id,value] of Object.entries(savedExtra.episodes)){const x=byId.get(id);if(eligible(x)&&x.episodes&&Number.isFinite(value)){const n=Math.max(0,Math.min(x.episodes,Math.floor(value)));ep[id]=n;if(n===x.episodes)watched.add(id);else if(n>0&&!watched.has(id))started.add(id)}}
 for(const id of watched)started.delete(id);
 let route=settings.route==='linked'?'mcu':['all','official',...tracks.map(t=>t[0])].includes(settings.route)?settings.route:'all',status='all',sort='route',type='all',query='';
+const requestedRoute=new URLSearchParams(location.search||'').get('route');if(['all','official',...tracks.map(t=>t[0])].includes(requestedRoute))route=requestedRoute;
 let viewMode=['list','grid'].includes(settings.view)?settings.view:'list',theme=themeKeys.includes(settings.theme)?settings.theme:'crimson';
 let portalSelection=route,motionPaused=!!settings.motionPaused;
 let activeCampaignId=franchiseAtlas.campaigns.some(x=>x.id===settings.campaign)?settings.campaign:'first',openCampaignId=null;
 let cloudLoaded=localMode,syncReady=localMode,syncRunning=false,syncState='loading',pending=new Map(),syncTimer=null;
 for(const r of localMode?[]:getStorage(OUTBOX,[])){if(r&&eligible(byId.get(r.id)))pending.set(r.id,r)}
+let atlas11ComicFilter='all',atlas11AnimationFilter='all',atlas11PageIndex=0;const atlas11PageSize=90;
 let detailId=null,toastTimer=null;let equippedReward=typeof settings.equippedReward==='string'?settings.equippedReward:null;const collapsed=new Set();
 const routeName=r=>r==='all'?'Maratona completa':r==='official'?'MCU · Núcleo Studios e Defensores':r==='linked'||r==='mcu'?'MCU completo':trackMap[r]?.[1]||'Todos os universos';
 const routeIcon=r=>r==='all'?'▦':r==='official'?'◎':r==='linked'?'◆':trackMap[r]?.[3]||'';
@@ -109,9 +112,10 @@ function routeItems(r){
  if(r==='mcu'||r==='linked'){
   // Full-season checklist, with episode crossover instructions in each season's detail.
   const additions={ca1:['act1','act2'],item47:['aos1'],ca2:['aos2'],av2:['aos3','whih1'],def:['whih2'],ca3:['aos4','slingshot','inh'],thor3:['aos5','cd1','run1'],av3:['cd2','run2'],av4:['aos6','aos7','run3'],fws:['petertodo'],sm2:['bugle'],wi3:['yfns']};
-  return routeItems('official').flatMap(x=>[x,...(additions[x.id]||[]).map(id=>byId.get(id)).filter(Boolean)])
+  return atlas11Ordered(routeItems('official').flatMap(x=>[x,...(additions[x.id]||[]).map(id=>byId.get(id)).filter(Boolean)]),atlas11MCUOrder)
  }
  const entries=catalog.filter(x=>x.track===r);
+ if(r==='comics')entries.sort((a,b)=>a.group-b.group||a.year-b.year||a.order-b.order);
  if(['anim','extra','rising','variants','archive'].includes(r))entries.sort((a,b)=>a.group-b.group||a.year-b.year||a.order-b.order);
  return entries
 }
@@ -122,7 +126,7 @@ function routeInfo(r){
  if(r==='official')return ['RECORTE PRINCIPAL','MCU · Núcleo Studios e Defensores','Recorte sem as séries legadas de Marvel Television; inclui histórias multiversais da Marvel Studios.','#f0b56a'];
  const t=trackMap[r];return [r==='mcu'?'CRONOLOGIA MCU':r==='future'?'EM BREVE':r==='archive'?'REGISTROS HISTÓRICOS':'CONTINUIDADE',t[1],t[2],t[4]]
 }
-function resetFilters(){status='all';sort='route';query='';type='all';$('#search').value='';$('#order').value='route';$('#type').value='all'}
+function resetFilters(){status='all';sort='route';query='';type='all';atlas11ComicFilter='all';atlas11AnimationFilter='all';atlas11PageIndex=0;$('#search').value='';$('#order').value='route';$('#type').value='all'}
 function setRoute(r,filter='all'){if(!['all','linked','official',...tracks.map(t=>t[0])].includes(r))return;if(r==='linked')r='mcu';route=r;portalSelection=r;setMobile('catalog');resetFilters();status=filter;collapsed.clear();saveSettings();render();closeMenu();if($('#worlds').open)$('#worlds').close();$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})}
 function closeMenu(){$('#sidebar').classList.remove('open');$('#shade').hidden=true;$('#menuBtn').setAttribute('aria-expanded','false')}
 function openMenu(){$('#sidebar').classList.add('open');$('#shade').hidden=false;$('#menuBtn').setAttribute('aria-expanded','true')}
@@ -169,13 +173,14 @@ function renderStats(){
  const next=getNext();$('#nextCard').hidden=!next;$('#nextTitle').textContent=next?.title||'Maratona concluída!';$('#nextMeta').textContent=next?[routeName(next.track),next.type,next.episodes?countEp(next)+'/'+next.episodes+(next.track==='comics'?' edições':' episódios'):next.era||next.year].join(' · '):'';$('#nextLabel').textContent=next&&isStarted(next)?'CONTINUE DE ONDE PAROU':'PRÓXIMO NA SUA JORNADA';$('#backupSummary').textContent=d+' de '+n+' produções assistidas · '+w+' em andamento. HQs: '+comicTitles.filter(x=>watched.has(x.id)).length+'/'+comicTitles.length+' lidas.'
 }
 function chooseRouteNote(){
- if(route==='comics')return '<strong>Seleção inicial de 22 leituras.</strong> Ordem editorial aproximada de publicação. Cada arco indica as edições da série central, não todos os tie-ins. Fichas registram edições lidas e fontes oficiais. O total de cinema e TV permanece separado.';
+ if(route==='comics')return '<strong>Guias de leitura por continuidade.</strong> Use o filtro de universo e a ordem de lançamento para explorar os quadrinhos. Os arcos são recortes, não a lista integral das HQs. <a href="hq.html">Abra o acervo de edições</a> para a checklist bibliográfica por edição. Datas de publicação não são datas da história.';
  if(route==='mcu')return '<strong>Rota ampliada, sem pular Agente Carter.</strong> Após O Primeiro Vingador, assista às temporadas 1 e 2 e depois ao One-Shot, antes de Capitã Marvel. A posição do curta tem interpretações divergentes. Inclui séries legadas e complementos narrativos (WHIH, Peter’s To-Do List, The Daily Bugle); o cânone varia. As fichas indicam cortes entre episódios e filmes. Paródias, documentários e versões alternativas ficam em Extras e Versões, sem atrapalhar a cronologia. <button data-route="official">Ver apenas o núcleo Studios e Defensores</button>.';
  if(route==='official')return '<strong>Recorte sem TV legada.</strong> Não é a rota mais abrangente nem uma reprodução exata da coleção Disney+. Para assistir também Agente Carter, S.H.I.E.L.D. e outras séries associadas, escolha <button data-route="mcu">MCU completo</button>.';
  if(route==='all')return '<strong>Não existe uma cronologia única.</strong> Esta rota intercala séries e sagas antes dos grandes crossovers. Para começar em 1944, escolha “Ano de lançamento” (sequência aproximada dentro do mesmo ano).';
  if(route==='fox')return '<strong>Linhas temporais alternativas.</strong> Primeira Classe → trilogia original → Dias de um Futuro Esquecido → linha alterada. Logan fecha a história; veja antes de Deadpool & Wolverine.';
  if(route==='sony')return '<strong>Não é a linha principal do MCU.</strong> Madame Teia e Spider-Noir têm realidades próprias. Veja Venom na sequência.';
- if(route==='a90')return '<strong>X-Men ’97 continua a série de 1992.</strong> Os outros desenhos clássicos têm conexões e continuidades próprias.';
+ if(route==='a90')return '<strong>X-Men ’97 continua a série de 1992.</strong> A rota clássica agrupa séries relacionadas; os crossovers ocorrem entre episódios, e a ordem integral por cena não é definida. Abra a ficha para ver conexões.';
+ if(route==='anim'||route==='lego'||route==='rising'||route==='verse'||route==='imprint')return '<strong>Realidades animadas diferentes.</strong> Selecione uma família de histórias no filtro. A ordem sugerida agrupa obras relacionadas e mantém a ordem interna quando conhecida; não implica continuidade entre todos os filmes.';
  if(route==='future')return '<strong>Projetos anunciados.</strong> Datas e títulos podem mudar; não entram no progresso.';
  if(route==='archive')return '<strong>Arquivo de referência.</strong> Pilotos ou projetos sem lançamento oficial não são necessários para completar sua maratona.';
  if(route==='variants')return '<strong>Edições complementares.</strong> São versões estendidas, remontagens oficiais ou variações já lançadas, não capítulos inéditos de uma linha principal.';
@@ -190,15 +195,30 @@ function renderItem(x){
  return '<article class="item '+(done?'done ':'')+(playing?'playing ':'')+(!ok?'unavailable ':'')+(future?'future ':'')+'" id="item-'+x.id+'" style="--item-accent:'+c+'"><button type="button" class="check" data-check="'+x.id+'" aria-label="'+esc(done?'Desmarcar '+x.title:'Marcar '+x.title+(x.track==='comics'?' como lido':' como assistido'))+'" aria-pressed="'+done+'" '+(!ok?'disabled':'')+'>'+(future?'◷':!ok?'—':'✓')+'</button><div class="thumb art-thumb" style="--c:'+c+'" aria-hidden="true">'+atlasArtFamilyMarkup(atlasArtForTitle(x))+'</div><button class="item-body item-open" data-detail="'+x.id+'" aria-label="Abrir ficha de '+esc(x.title)+'"><span class="item-title">'+esc(x.title)+'</span><small>'+esc(sub||x.platform)+'</small>'+progress+'</button><div class="item-meta"><span class="pill '+typeClass(x.type)+'">'+esc(x.type)+'</span><span class="year">'+x.year+'</span></div><button type="button" class="detail-button" data-detail="'+x.id+'" aria-label="Ver detalhes de '+esc(x.title)+'">⋯</button></article>'
 }
 function renderList(){
- const searchTerm=norm(query),base=searchTerm?catalog:routeItems(route);
+ const searchTerm=norm(query);
+ const animeFilterActive=atlas11AnimationFilter!=='all',comicFilterActive=atlas11ComicFilter!=='all'&&route==='comics';
+ let base=searchTerm?catalog:routeItems(route);
+ if(comicFilterActive)base=base.filter(x=>x.track==='comics'&&atlas11ComicCategory(x)===atlas11ComicFilter);
+ if(animeFilterActive){const ix=atlas11AnimationOrder[atlas11AnimationFilter]||[];base=ix.map(id=>byId.get(id)).filter(Boolean);}
+ $('#atlas11ComicLabel').hidden=route!=='comics';
+ $('#atlas11AnimationLabel').hidden=!['all','anim','a90','lego','rising','verse','imprint'].includes(route);
+ $('#atlas11Comics').innerHTML=atlas11ComicRoutes.map(([id,name])=>'<option value="'+id+'">'+esc(name)+'</option>').join('');
+ $('#atlas11Comics').value=atlas11ComicFilter;
+ $('#atlas11Animation').innerHTML=atlas11AnimationRoutes.map(([id,name])=>'<option value="'+id+'">'+esc(name)+'</option>').join('');
+ $('#atlas11Animation').value=atlas11AnimationFilter;
  $('#sectionTitle').textContent=searchTerm?'Resultados da busca':routeInfo(route)[1];$('#routeNote').style.display=searchTerm?'none':'';
- const shown=base.filter(x=>{const searchable=norm([x.title,x.original,x.year,x.era,x.track,trackMap[x.track][1],x.type].join(' '));return (!searchTerm||searchable.includes(searchTerm)||searchable.replace(/\s/g,'').includes(searchTerm.replace(/\s/g,'')))&&(type==='all'||x.type===type)&&(status==='all'||eligible(x)&&(status==='done'?watched.has(x.id):status==='watching'?isStarted(x):!watched.has(x.id)&&!isStarted(x)))});
+ const shown=base.filter(x=>{const searchable=norm([x.title,x.original,x.year,x.era,x.track,trackMap[x.track][1],x.type,x.note].join(' '));return (!searchTerm||searchable.includes(searchTerm)||searchable.replace(/\s/g,'').includes(searchTerm.replace(/\s/g,'')))&&(type==='all'||x.type===type)&&(status==='all'||eligible(x)&&(status==='done'?watched.has(x.id):status==='watching'?isStarted(x):!watched.has(x.id)&&!isStarted(x)))});
  if(sort==='release')shown.sort((a,b)=>a.year-b.year||a.order-b.order);if(sort==='alpha')shown.sort((a,b)=>a.title.localeCompare(b.title,'pt-BR'));
  const n=base.filter(eligible).length,d=base.filter(x=>eligible(x)&&watched.has(x.id)).length;
  $('#viewCount').textContent=!n?base.length+' registros':d+' de '+n;$('#viewBar').style.width=(n?100*d/n:0)+'%';
  $('#resultCount').textContent=shown.length+' '+(shown.length===1?'resultado':'resultados')+(searchTerm?' · catálogo inteiro':'');
+ const maxPage=Math.max(0,Math.ceil(shown.length/atlas11PageSize)-1);
+ atlas11PageIndex=Math.min(maxPage,Math.max(0,atlas11PageIndex));
+ $('#atlas11Pagination').hidden=shown.length<=atlas11PageSize;
+ $('#atlas11Page').textContent=(atlas11PageIndex+1)+' / '+(maxPage+1);
+ $('#atlas11Prev').disabled=atlas11PageIndex===0;$('#atlas11Next').disabled=atlas11PageIndex===maxPage;
  const sections=[];
- shown.forEach(x=>{const g=sort==='release'?String(x.year):sort==='alpha'?'A–Z':searchTerm?routeName(x.track):route==='all'?x.track==='mcu'?groupName(x):routeName(x.track):groupName(x);let last=sections.at(-1);if(!last||last[0]!==g){last=[g,[]];sections.push(last)}last[1].push(x)});
+ shown.slice(atlas11PageIndex*atlas11PageSize,(atlas11PageIndex+1)*atlas11PageSize).forEach(x=>{const g=sort==='release'?String(x.year):sort==='alpha'?'A–Z':searchTerm?routeName(x.track):route==='all'?x.track==='mcu'?groupName(x):routeName(x.track):groupName(x);let last=sections.at(-1);if(!last||last[0]!==g){last=[g,[]];sections.push(last)}last[1].push(x)});
  $('#list').classList.toggle('grid-mode',viewMode==='grid');
  $('#list').innerHTML=shown.length?sections.map(([g,items])=>{const key=route+'-'+sort+'-'+items[0].id,done=items.filter(x=>eligible(x)&&watched.has(x.id)).length,total=items.filter(eligible).length,closed=collapsed.has(key);return '<section class="chapter" data-chapter="'+key+'"><button class="chapter-head" data-collapse="'+key+'" aria-expanded="'+!closed+'"><span class="chapter-chevron">'+(closed?'＋':'−')+'</span><span>'+esc(g)+'</span><small>'+(total?done+'/'+total+(route==='comics'?' lidos':' assistidos'):'Fora do progresso')+'</small></button><div class="chapter-items" '+(closed?'hidden':'')+'>'+items.map(renderItem).join('')+'</div></section>'}).join(''):'<div class="empty"><strong>Nenhuma produção encontrada</strong>Altere a busca ou os filtros para ver mais títulos.</div>';
  $$('.segmented button').forEach(b=>{b.classList.toggle('active',b.dataset.status===status);b.setAttribute('aria-pressed',b.dataset.status===status)});
@@ -255,7 +275,7 @@ function detailRewards(x){
  if(!eligible(x))return '';
  const complete=rewardById.get('title:'+x.id),n=countEp(x),unit=x.track==='comics'?'edições':'episódios',earned=(watched.has(x.id)?1:0)+n,total=1+(x.episodes||0);
  const upcoming=x.episodes&&n<x.episodes?rewardById.get('unit:'+x.id+':'+(n+1)):complete;
- return '<div class="detail-reward-card">'+rewardBadge(upcoming,watched.has(x.id),'detail-medal')+'<div><strong>Recompensas da produção</strong><small>'+earned+' / '+total+' desbloqueadas'+(x.episodes?' · '+n+' '+unit:'')+'</small><span>'+(watched.has(x.id)?'Emblema completo conquistado':x.episodes?'Próxima recompensa: '+(x.track==='comics'?'edição ':'episódio ')+(n+1):'Conclua para ganhar seu emblema')+'</span></div><button class="outline" data-reward-source="'+esc(x.id)+'">Ver</button></div>'
+ return '<div class="detail-reward-card">'+rewardBadge(upcoming,watched.has(x.id),'detail-medal')+'<div><strong>Recompensas da produção</strong><small>'+earned+' / '+total+' desbloqueadas'+(x.episodes?' · '+n+' '+unit:'')+'</small><span>'+(watched.has(x.id)?'Emblema completo conquistado':x.episodes?'Próxima recompensa: '+(x.track==='comics'?'edição ':'episódio ')+(x.track==='comics'?'#'+atlasIssueNumber(x,n+1):n+1):'Conclua para ganhar seu emblema')+'</span></div><button class="outline" data-reward-source="'+esc(x.id)+'">Ver</button></div>'
 }
 function clearRewardNotice(){clearTimeout(rewardNoticeTimer);$('#rewardNotice').hidden=true;$('#detailRewardNotice').hidden=true}
 function announceRewards(newly,delta){
@@ -324,11 +344,17 @@ function renderMissionDetail(id){
 }
 
 function render(){const info=routeInfo(route);$('#trackTag').textContent=info[0];$('#sectionTitle').textContent=info[1];$('#sectionDescription').textContent=info[2];$('#catalog').style.setProperty('--theme',info[3]);$('#crumbText').textContent=info[1];$('#routeNote').innerHTML=chooseRouteNote();renderNav();renderStats();renderWorlds();renderList();renderPortal();renderAchievements();renderGame();renderRewardPanel()}
-function revealNext(){const next=getNext();if(!next)return;if(!routeItems(route).some(x=>x.id===next.id))route=next.track;resetFilters();collapsed.clear();saveSettings();render();const el=$('#item-'+next.id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('highlight');setTimeout(()=>el.classList.remove('highlight'),1800)}}
+function revealNext(){const next=getNext();if(!next)return;if(!routeItems(route).some(x=>x.id===next.id))route=next.track;resetFilters();atlas11PageIndex=Math.max(0,Math.floor(routeItems(route).findIndex(x=>x.id===next.id)/atlas11PageSize));collapsed.clear();saveSettings();render();const el=$('#item-'+next.id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('highlight');setTimeout(()=>el.classList.remove('highlight'),1800)}}
+function atlas11Context(x){
+ const links=(atlas11Links[x.id]||[]).filter(l=>byId.has(l.id));
+ if(!links.length&&!x.source)return '';
+ const total=links.filter(l=>watched.has(l.id)).length;
+ return '<section class="atlas11-context"><h3>Conexões de história</h3><p>Leituras de inspiração são opcionais e pertencem a outras continuidades. Prelúdios complementam, mas não são exigidos pelo filme. '+(links.length?total+' de '+links.length+' concluídas.':'')+'</p>'+links.map(l=>{const y=byId.get(l.id);return '<button class="atlas11-link" data-detail="'+esc(y.id)+'"><span class="atlas11-link-state">'+(watched.has(y.id)?'✓':'○')+'</span><span><strong>'+esc(y.title)+'</strong><small>'+esc(l.kind)+' · '+esc(y.type)+'</small></span><span aria-hidden="true">›</span></button>'}).join('')+(x.source?'<a href="'+esc(x.source)+'" target="_blank" rel="noopener">Referência bibliográfica</a>':'')+'</section>'
+}
 function renderDetail(x){
  if(!x)return;detailId=x.id;$('#detailTag').textContent=routeName(x.track);const ok=eligible(x),done=watched.has(x.id),playing=isStarted(x),n=countEp(x),c=trackMap[x.track][4],comic=x.track==='comics',unit=comic?'edições':'episódios';
  let episodeCard=x.episodes&&ok?'<div class="episode-panel"><div class="episode-top"><div><strong>Seu progresso de '+unit+'</strong><small>'+n+' de '+x.episodes+(comic?' lidas':' assistidos')+'</small></div><strong>'+Math.round(100*n/x.episodes)+'%</strong></div><div class="episode-meter"><i style="width:'+Math.round(100*n/x.episodes)+'%"></i></div><div class="episode-controls"><button class="outline episode-minus" data-episode="'+x.id+'" data-step="-1" '+(n<=0?'disabled':'')+' aria-label="Retirar uma unidade">−1</button><label><span>'+(comic?'Edições lidas':'Episódios vistos')+'</span><input type="number" min="0" max="'+x.episodes+'" value="'+n+'" data-episode-input="'+x.id+'" aria-label="Quantidade concluída"></label><button class="hero-button compact" data-episode="'+x.id+'" data-step="1" '+(n>=x.episodes?'disabled':'')+'>+1 '+(comic?'edição':'episódio')+'</button></div></div>':'';
- $('#detailBody').innerHTML='<div class="detail-banner" style="--item-accent:'+c+'"><div class="detail-emblem art-detail">'+atlasArtFamilyMarkup(atlasArtForTitle(x))+'</div><span class="pill '+typeClass(x.type)+'">'+esc(x.type)+'</span></div><h2>'+esc(x.title)+'</h2><div class="detail-meta"><span>'+esc(x.original||x.title)+'</span><span>·</span><span>'+x.year+'</span>'+(done?'<span class="pill watched-pill">✓ '+(comic?'Lido':'Assistido')+'</span>':playing?'<span class="pill playing-pill">▶ Em andamento</span>':'')+'</div>'+episodeCard+detailRewards(x)+'<div class="detail-fields">'+(x.era?'<div><strong>Época da história / posição</strong>'+esc(x.era)+'</div>':'')+(x.note?'<div><strong>Nota de maratona</strong>'+esc(x.note)+'</div>':'')+'<div><strong>Onde procurar</strong>'+esc(x.platform)+'<br><small>Disponibilidade no Brasil não verificada em tempo real.</small></div></div><div class="detail-actions">'+(ok?'<button class="hero-button" data-check="'+x.id+'">'+(done?(comic?'Desmarcar lido':'Desmarcar assistido'):(comic?'✓ Marcar como lido':'✓ Marcar como assistido'))+'</button>'+(!done?'<button class="outline" data-start="'+x.id+'">'+(playing?'Mover para pendentes':(comic?'Começar a ler':'▶ Começar a assistir'))+'</button>':''):'<span class="pill">'+(x.track==='future'?'Estreia futura':'Registro histórico')+'</span>')+(x.watchLink?'<a class="outline" href="'+esc(x.watchLink)+'" target="_blank" rel="noopener">Abrir fonte oficial</a>':'')+(!comic?'<a class="outline" href="https://www.justwatch.com/br/busca?q='+encodeURIComponent((x.original||x.title).replace(/ · T\d+$/,''))+'" target="_blank" rel="noopener">Onde assistir</a>':'')+'</div>'
+ $('#detailBody').innerHTML='<div class="detail-banner" style="--item-accent:'+c+'"><div class="detail-emblem art-detail">'+atlasArtFamilyMarkup(atlasArtForTitle(x))+'</div><span class="pill '+typeClass(x.type)+'">'+esc(x.type)+'</span></div><h2>'+esc(x.title)+'</h2><div class="detail-meta"><span>'+esc(x.original||x.title)+'</span><span>·</span><span>'+x.year+'</span>'+(done?'<span class="pill watched-pill">✓ '+(comic?'Lido':'Assistido')+'</span>':playing?'<span class="pill playing-pill">▶ Em andamento</span>':'')+'</div>'+episodeCard+(comic&&x.issueStart&&n<x.episodes?'<p class="atlas11-next-issue">Próxima edição: #'+atlasIssueNumber(x,n+1)+'</p>':'')+atlas11Context(x)+detailRewards(x)+'<div class="detail-fields">'+(x.era?'<div><strong>Época da história / posição</strong>'+esc(x.era)+'</div>':'')+(x.note?'<div><strong>Nota de maratona</strong>'+esc(x.note)+'</div>':'')+'<div><strong>Onde procurar</strong>'+esc(x.platform)+'<br><small>Disponibilidade no Brasil não verificada em tempo real.</small></div></div><div class="detail-actions">'+(ok?'<button class="hero-button" data-check="'+x.id+'">'+(done?(comic?'Desmarcar lido':'Desmarcar assistido'):(comic?'✓ Marcar como lido':'✓ Marcar como assistido'))+'</button>'+(!done?'<button class="outline" data-start="'+x.id+'">'+(playing?'Mover para pendentes':(comic?'Começar a ler':'▶ Começar a assistir'))+'</button>':''):'<span class="pill">'+(x.track==='future'?'Estreia futura':'Registro histórico')+'</span>')+(x.watchLink?'<a class="outline" href="'+esc(x.watchLink)+'" target="_blank" rel="noopener">Abrir fonte oficial</a>':'')+(!comic?'<a class="outline" href="https://www.justwatch.com/br/busca?q='+encodeURIComponent((x.original||x.title).replace(/ · T\d+$/,''))+'" target="_blank" rel="noopener">Onde assistir</a>':'')+'</div>'
 }
 function detail(id){const x=byId.get(id);if(!x)return;clearRewardNotice();renderDetail(x);if(!$('#details').open)$('#details').showModal()}
 function applyTheme(t){if(!themeKeys.includes(t))return;theme=t;document.documentElement.dataset.theme=t;saveSettings();renderThemes()}
@@ -345,7 +371,7 @@ document.addEventListener('click',e=>{
  if(btn.dataset.portalRoute){selectPortal(btn.dataset.portalRoute);return}
  if(btn.dataset.mobile){const key=btn.dataset.mobile;if(key==='home'){setMobile('home');window.scrollTo({top:0,behavior:'smooth'})}else if(key==='worlds'){openWorlds()}else if(key==='catalog'){setMobile('catalog');$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})}else if(key==='missions'){openMissions()}else if(key==='comics'){setRoute('comics');setMobile('comics')}else if(key==='progress'){$('#backupBtn').click()}return}
  if(btn.dataset.route)setRoute(btn.dataset.route);
- if(btn.dataset.status){status=btn.dataset.status;collapsed.clear();renderList()}
+ if(btn.dataset.status){status=btn.dataset.status;atlas11PageIndex=0;collapsed.clear();renderList()}
  if(btn.dataset.quickStatus)setRoute('all',btn.dataset.quickStatus);
  if(btn.dataset.check)toggle(btn.dataset.check);
  if(btn.dataset.start)toggleStarted(btn.dataset.start);
@@ -357,7 +383,11 @@ document.addEventListener('click',e=>{
  if(btn.hasAttribute('data-close')){btn.closest('dialog').close();detailId=null}
 });
 document.addEventListener('change',e=>{if(e.target.dataset.episodeInput)changeEpisodes(e.target.dataset.episodeInput,e.target.value)});
-$('#search').addEventListener('input',e=>{query=e.target.value;collapsed.clear();renderList()});$('#order').addEventListener('change',e=>{sort=e.target.value;collapsed.clear();renderList()});$('#type').addEventListener('change',e=>{type=e.target.value;collapsed.clear();renderList()});
+$('#search').addEventListener('input',e=>{query=e.target.value;atlas11PageIndex=0;collapsed.clear();renderList()});$('#order').addEventListener('change',e=>{sort=e.target.value;atlas11PageIndex=0;collapsed.clear();renderList()});$('#type').addEventListener('change',e=>{type=e.target.value;atlas11PageIndex=0;collapsed.clear();renderList()});
+$('#atlas11Comics').addEventListener('change',e=>{atlas11ComicFilter=e.target.value;atlas11PageIndex=0;collapsed.clear();renderList()});
+$('#atlas11Animation').addEventListener('change',e=>{atlas11AnimationFilter=e.target.value;atlas11PageIndex=0;collapsed.clear();renderList()});
+$('#atlas11Prev').onclick=()=>{atlas11PageIndex--;renderList();$('#catalog').scrollIntoView({block:'start'})};
+$('#atlas11Next').onclick=()=>{atlas11PageIndex++;renderList();$('#catalog').scrollIntoView({block:'start'})};
 $('#routeSelect').addEventListener('change',e=>setRoute(e.target.value));$('#nextBtn').onclick=revealNext;$('#nextDetail').onclick=()=>{const x=getNext();if(x)detail(x.id)};
 $('#heroNext').onclick=()=>{const x=getPortalNext(portalSelection);if(x)detail(x.id)};
 $('#portalEnter').onclick=$('#portalOpen').onclick=()=>setRoute(portalSelection);
@@ -372,10 +402,10 @@ $('#sideWorlds').onclick=$('#exploreHero').onclick=openWorlds;
 $('#appearanceBtn').onclick=()=>{renderThemes();$('#appearance').showModal()};
 $('#collapseAll').onclick=()=>{$$('.chapter').forEach(c=>collapsed.add(c.dataset.chapter));renderList()};
 $('#expandAll').onclick=()=>{collapsed.clear();renderList()};
-$('#exportBtn').onclick=()=>{const b=new Blob([JSON.stringify({app:'Marvel Atlas',version:2,exportedAt:new Date().toISOString(),watched:[...watched],started:[...started],episodes:ep},null,2)],{type:'application/json'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download='marvel-atlas-progresso.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('#backupMsg').textContent='Backup gerado.'};
+$('#exportBtn').onclick=()=>{const b=new Blob([JSON.stringify({app:'Marvel Atlas',version:3,archive:getStorage(ARCHIVE_KEY,[]),exportedAt:new Date().toISOString(),watched:[...watched],started:[...started],episodes:ep},null,2)],{type:'application/json'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download='marvel-atlas-progresso.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('#backupMsg').textContent='Backup gerado.'};
 $('#importBtn').onclick=()=>$('#importFile').click();
-$('#importFile').onchange=async e=>{if(!allowChange()){e.target.value='';return}const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data.app!=='Marvel Atlas'||!Array.isArray(data.watched)||!data.watched.every(x=>typeof x==='string'))throw Error();if(!confirm('Mesclar o progresso deste arquivo com o atual?'))return;const accepted=data.watched.filter(id=>eligible(byId.get(id)));accepted.forEach(id=>{watched.add(id);started.delete(id)});if(Array.isArray(data.started))data.started.filter(id=>eligible(byId.get(id))&&!watched.has(id)).forEach(id=>started.add(id));if(data.episodes&&typeof data.episodes==='object')Object.entries(data.episodes).forEach(([id,value])=>{const x=byId.get(id);if(eligible(x)&&x.episodes&&Number.isFinite(value)){ep[id]=Math.min(x.episodes,Math.max(ep[id]||0,Math.floor(value)));if(ep[id]>=x.episodes){watched.add(id);started.delete(id)}else if(ep[id]>0&&!watched.has(id))started.add(id)}});queueChanges(allTitles.filter(x=>watched.has(x.id)||started.has(x.id)).map(x=>x.id));render();$('#backupMsg').textContent=localMode?(syncState==='saved'?'Backup importado e salvo neste navegador.':'Backup importado, mas o navegador não deixou salvar. Exporte antes de sair.'):'Backup importado. Aguarde a confirmação da sincronização.'}catch(e){$('#backupMsg').textContent='Não foi possível importar. Escolha um backup JSON válido do Marvel Atlas.'}finally{e.target.value=''}};
-$('#resetBtn').onclick=()=>{if(!allowChange()||!confirm(localMode?'Tem certeza? Isso apaga todas as marcações deste navegador.':'Tem certeza? Isso apaga todas as marcações da sua conta.'))return;watched.clear();started.clear();ep={};lastRewardIds=[];saveV8Recent([]);queueChanges(allTitles.map(x=>x.id));render();$('#backupMsg').textContent=localMode?(syncState==='saved'?'Progresso zerado neste navegador.':'Falha ao salvar o progresso zerado.'):'Progresso zerado. Aguarde a confirmação da sincronização.'};
+$('#importFile').onchange=async e=>{if(!allowChange()){e.target.value='';return}const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data.app!=='Marvel Atlas'||!Array.isArray(data.watched)||!data.watched.every(x=>typeof x==='string'))throw Error();if(!confirm('Mesclar o progresso deste arquivo com o atual?'))return;const accepted=data.watched.filter(id=>eligible(byId.get(id)));accepted.forEach(id=>{watched.add(id);started.delete(id)});if(Array.isArray(data.started))data.started.filter(id=>eligible(byId.get(id))&&!watched.has(id)).forEach(id=>started.add(id));if(data.episodes&&typeof data.episodes==='object')Object.entries(data.episodes).forEach(([id,value])=>{const x=byId.get(id);if(eligible(x)&&x.episodes&&Number.isFinite(value)){ep[id]=Math.min(x.episodes,Math.max(ep[id]||0,Math.floor(value)));if(ep[id]>=x.episodes){watched.add(id);started.delete(id)}else if(ep[id]>0&&!watched.has(id))started.add(id)}});if(Array.isArray(data.archive)){const old=getStorage(ARCHIVE_KEY,[]);const archive=[...new Set([...(Array.isArray(old)?old:[]),...data.archive].map(String).filter(id=>/^\d{1,12}$/.test(id)))];try{localStorage.setItem(ARCHIVE_KEY,JSON.stringify(archive))}catch(e){showToast('Não foi possível salvar as edições do acervo.')}}queueChanges(allTitles.filter(x=>watched.has(x.id)||started.has(x.id)).map(x=>x.id));render();$('#backupMsg').textContent=localMode?(syncState==='saved'?'Backup importado e salvo neste navegador.':'Backup importado, mas o navegador não deixou salvar. Exporte antes de sair.'):'Backup importado. Aguarde a confirmação da sincronização.'}catch(e){$('#backupMsg').textContent='Não foi possível importar. Escolha um backup JSON válido do Marvel Atlas.'}finally{e.target.value=''}};
+$('#resetBtn').onclick=()=>{if(!allowChange()||!confirm(localMode?'Tem certeza? Isso apaga as marcações de filmes, séries e guias neste navegador. O acervo de edições será preservado.':'Tem certeza? Isso apaga todas as marcações da sua conta.'))return;watched.clear();started.clear();ep={};lastRewardIds=[];saveV8Recent([]);queueChanges(allTitles.map(x=>x.id));render();$('#backupMsg').textContent=localMode?(syncState==='saved'?'Progresso zerado neste navegador.':'Falha ao salvar o progresso zerado.'):'Progresso zerado. Aguarde a confirmação da sincronização.'};
 $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){d.close();detailId=null}}));document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 $('#syncStatus').onclick=$('#retrySync').onclick=retrySync;
 $('#rewardSearch').addEventListener('input',e=>{rewardQuery=e.target.value;rewardPageIndex=0;renderRewardGallery()});
@@ -391,9 +421,10 @@ $('#missionBoardBtn').onclick=$('#allMissions').onclick=openMissions;
 $('#gameHelp').onclick=()=>$('#gameGuide').showModal();
 if(localMode){
  $('#profileBtn').textContent='A';$('.profile-mark').textContent='A';
- $('#backupDescription').textContent='Seu progresso fica neste navegador, sem login ou conta. Use o mesmo navegador e endereço para continuar. Limpar os dados do site ou usar uma aba anônima pode apagar as marcações. Exporte um backup JSON para guardar ou transferir a outro dispositivo.';
+ $('#backupDescription').textContent='Seu progresso fica neste navegador, sem login ou conta. Use o mesmo navegador e endereço para continuar. Limpar os dados do site ou usar uma aba anônima pode apagar as marcações. Exporte um backup JSON para guardar filmes, guias e edições do acervo ou transferir a outro dispositivo.';
  $('#retrySync').textContent='Verificar salvamento';
  $('#syncText').textContent='Carregando progresso local…';
  $('#gameProgressNote').textContent='O progresso salvo neste navegador determina as conquistas, os emblemas e o XP.';
 }
 document.documentElement.dataset.theme=theme;initAtlasV8();initAtlas9();renderThemes();render();initSync()
+
