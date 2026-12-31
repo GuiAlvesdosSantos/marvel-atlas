@@ -2,13 +2,6 @@
 
 Projeto independente de fã para organizar maratonas e leituras. Não afiliado à Marvel ou à Disney. Não distribui filmes, páginas de HQs, pôsteres, logotipos oficiais ou arquivos de vídeo. Nomes de obras e franquias são usados para identificação. O autor ainda deve definir a licença do código próprio e revisar atribuições e direitos antes da publicação pública.
 
-## Edição 12: enciclopédia progressiva
-- 16 verbetes iniciais e 67 revelações editoriais no MCU: organizações, personagens, artefatos, lugares e acontecimentos.
-- Cada fato exige concluir as obras indicadas no checklist. Desmarcar uma obra oculta novamente o fato. O filtro não exibe nomes de verbetes ainda não descobertos.
-- Navegação por categoria, busca, status e conexões nas fichas. Mesmo salvamento local; sem novas marcações ou XP duplicado.
-- Bloqueio de spoilers na interface, não criptografia; os arquivos públicos de dados contêm o conteúdo. A enciclopédia é parcial e será ampliada por continuidade.
-- Identidade visual própria, sem arte de terceiros. O acesso encontra-se em `encyclopedia.html`.
-
 ## Edição 11: catálogo expandido
 - 371 produções audiovisuais elegíveis e 123 guias de HQs (recortes e arcos).
 - 62.213 edições bibliográficas individuais em 13.715 registros de séries/revistas, incluindo coletâneas. Acervo em `hq.html`, desde 1939; metadados GCD/GCData sob CC BY-SA 4.0. Consulte [a metodologia e licença](hq-data/README.md).
