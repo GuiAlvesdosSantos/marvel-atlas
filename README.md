@@ -2,6 +2,11 @@
 
 Projeto independente de fã para organizar maratonas e leituras. Não afiliado à Marvel ou à Disney. Não distribui filmes, páginas de HQs, pôsteres, logotipos oficiais ou arquivos de vídeo. Nomes de obras e franquias são usados para identificação. O autor ainda deve definir a licença do código próprio e revisar atribuições e direitos antes da publicação pública.
 
+## Edição 12 — visual cinematográfico
+- Estilo editorial, iluminação e composições originais em CSS, sem incorporar novas imagens de franquias.
+- Interface da maratona e acervo com tipografia mais sóbria; mapa interativo, vista de coleção, XP, temas, rotas e salvamento original preservados.
+- As ilustrações autorais já existentes são reutilizadas no álbum com tratamento de cartões colecionáveis. Nenhuma mudança de IDs ou de chaves de armazenamento.
+
 ## Edição 11: catálogo expandido
 - 371 produções audiovisuais elegíveis e 123 guias de HQs (recortes e arcos).
 - 62.213 edições bibliográficas individuais em 13.715 registros de séries/revistas, incluindo coletâneas. Acervo em `hq.html`, desde 1939; metadados GCD/GCData sob CC BY-SA 4.0. Consulte [a metodologia e licença](hq-data/README.md).
