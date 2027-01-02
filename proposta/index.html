@@ -6,11 +6,13 @@
 <meta name="description" content="Seu atlas pessoal de filmes, séries, animações, curtas, quadrinhos e outras histórias da Marvel.">
 <title>Marvel Atlas — Proposta visual</title>
 <link rel="stylesheet" href="../edition15.css?v=15">
-<link rel="stylesheet" href="visual.css?v=1">
+<link rel="stylesheet" href="visual.css?v=2">
 <script src="../data.js?v=10" defer></script><script src="../franchises.js?v=10" defer></script><script src="../edition11-catalog.js?v=14" defer></script><script src="../edition14-audit.js?v=14" defer></script><script src="../game.js?v=10" defer></script><script src="../rewards.js?v=11" defer></script><script src="../runtime.js?v=10" defer></script><script src="../edition8.js?v=15" defer></script><script src="../edition10.js?v=15" defer></script><script src="../app.js?v=15" defer></script>
-<script src="preview.js?v=1" defer></script>
+<script src="preview.js?v=2" defer></script>
+<link rel="stylesheet" href="nano.css?v=2">
+<script src="nano.js?v=2" defer></script>
 </head>
-<body class="atlas-preview">
+<body class="atlas-preview"><canvas class="nano-background" data-nano="page" aria-hidden="true"></canvas>
 <div class="shell">
 <aside class="sidebar" id="sidebar">
  <a href="#" class="brand" id="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-word">Marvel <b>Atlas</b><small>ACERVO INDEPENDENTE</small></span></a>
@@ -32,10 +34,10 @@
  <div class="top-actions"><button class="top-search" id="quickSearch" aria-label="Buscar no catálogo"><span aria-hidden="true">⌕</span><span>Buscar</span><kbd>/</kbd></button><button class="appearance-button" id="appearanceBtn" aria-label="Personalizar aparência" title="Personalizar aparência">◈ <span>Aparência</span></button><a class="stream" href="https://www.disneyplus.com/pt-br" target="_blank" rel="noopener">Disney+ ↗</a><button class="avatar" id="profileBtn" aria-label="Abrir meu perfil">A</button></div>
 </header>
 <section class="dashboard">
-<div class="preview-notice"><span><b>Prévia de design</b> · Progresso de teste separado do seu site principal.</span><a href="../">Voltar ao site atual ↗</a></div>
+<div class="preview-notice"><span><b>Prévia de design</b> · Progresso de teste separado do seu site principal.</span><div class="preview-actions"><button type="button" data-nano-toggle aria-pressed="true"><span class="nano-switch" aria-hidden="true"></span><span data-nano-label>Fundo interativo</span></button><a href="../">Voltar ao site atual ↗</a></div></div>
 <div class="mission-toolbar"><button class="mission-profile player-profile-button" data-v8-profile aria-label="Abrir meu perfil"><span class="profile-mark">A</span><div><strong id="playerDisplayName">Minha jornada</strong><span id="missionSubtitle">Seu progresso</span></div><span class="player-profile-arrow" aria-hidden="true">›</span></button><button id="syncStatus" class="sync-status" data-state="loading" type="button" aria-live="polite"><i></i><span id="syncText">Carregando progresso local…</span></button></div>
 <section id="workspaceHome" class="workspace">
- <section id="campaignHome" class="campaign-command" aria-label="Minha maratona">
+ <section id="campaignHome" class="campaign-command" aria-label="Minha maratona"><canvas data-nano="hero" class="nano-hero" aria-hidden="true"></canvas>
  <div class="hero-compose">
   <div class="command-main">
     <div class="hero-kicker"><i></i> Seu acervo de histórias</div>
@@ -137,7 +139,7 @@
 <div id="shade" class="shade" hidden></div>
 <dialog id="details"><div class="dialog-head"><span class="overline" id="detailTag"></span><button class="close" data-close aria-label="Fechar">×</button></div><div id="detailRewardNotice" class="reward-detail-notice" role="status" aria-live="polite" hidden></div><div id="detailBody"></div></dialog>
 <dialog id="worlds"><div class="dialog-head"><span class="overline">CONTINUIDADES</span><button class="close" data-close aria-label="Fechar">×</button></div><h2>Explore as continuidades</h2><p>Selecione uma continuidade para abrir sua checklist e consultar o progresso.</p><div class="world-grid" id="worldGrid"></div></dialog>
-<dialog id="appearance"><div class="dialog-head"><span class="overline">PERSONALIZAÇÃO</span><button class="close" data-close aria-label="Fechar">×</button></div><h2>Aparência</h2><p>O tema fica salvo neste navegador.</p><div class="theme-grid" id="themeGrid"></div></dialog>
+<dialog id="appearance"><div class="dialog-head"><span class="overline">PERSONALIZAÇÃO</span><button class="close" data-close aria-label="Fechar">×</button></div><h2>Aparência</h2><p>O tema fica salvo neste navegador.</p><div class="theme-grid" id="themeGrid"></div><div class="nano-setting"><div><strong>Fundo interativo</strong><p>Partículas e luz reagem ao mouse ou toque.</p></div><button type="button" data-nano-toggle aria-pressed="true"><span class="nano-switch" aria-hidden="true"></span><span data-nano-label>Ativado</span></button></div></dialog>
 <dialog id="about"><div class="dialog-head"><span class="overline">SOBRE O ATLAS</span><button class="close" data-close aria-label="Fechar">×</button></div>
 <h2>Uma maratona, muitas realidades.</h2>
 <p>Não existe uma única cronologia para toda a Marvel. Este atlas divide as obras em continuidades e oferece uma sequência de exibição para cada uma.</p>

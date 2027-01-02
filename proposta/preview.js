@@ -32,8 +32,30 @@
     const angle=25+(hash%115),shift=15+((hash>>>9)%65),pattern=hash%5;
     return html.replace('editorial-edition ','editorial-edition format-'+family+' pattern-'+pattern+' ').replace('style="--edition-accent:','style="--art-angle:'+angle+'deg;--art-shift:'+shift+'%;--edition-accent:');
   };
+  // Semantically meaningful symbol system, drawn entirely with CSS. No trademark artwork.
+  const iconMap={all:'grid',screen:'film',connections:'branch',films:'film',series:'television',animation:'animation',shorts:'clock',bonus:'extras',comics:'book',mcu:'orbit',official:'orbit',tv:'television',fox:'dna',raimi:'web',webb:'web',sony:'film',verse:'layers',ff:'cluster',blade:'crescent',other:'film',a90:'animation',anim:'animation',lego:'block',rising:'spark',motion:'book',imprint:'book',extra:'extras',variants:'layers',archive:'archive',future:'clock',experiences:'branch'};
+  const glyph=(route,context='')=>'<span class="atlas-symbol '+context+' symbol-'+(iconMap[route]||'branch')+'" aria-hidden="true"><i></i><b></b></span>';
+  const oldNavHTML=navHTML;
+  navHTML=function(r,label,icon,color){return oldNavHTML(r,label,icon,color).replace('<span class="nav-icon" aria-hidden="true"></span>',glyph(r,'nav-symbol'))};
+  renderAtlas13Media=function(){
+    const blocks=atlas13Formats.map(f=>({...f,items:routeItems(f.id).filter(eligible)})).concat([{id:'comics',name:'Guias de HQs',desc:'Origens, sagas, eventos e rotas de leitura.',color:'#eabf60',items:comicTitles}]);
+    const fmt=n=>n.toLocaleString('pt-BR'),archiveRead=atlas13ArchiveRead();
+    document.querySelector('#atlasMediaGrid').innerHTML=blocks.map(f=>{
+      const n=f.items.length,d=f.items.filter(x=>watched.has(x.id)).length,p=n?100*d/n:0;
+      return '<button type="button" class="atlas-media-card nano-format-card" data-route="'+f.id+'" style="--media-accent:'+f.color+';--media-pct:'+p+'%"><span class="format-head">'+glyph(f.id,'format-symbol')+'<span class="format-total"><strong>'+fmt(n)+'</strong><small>'+ (f.id==='comics'?'guias':'itens')+'</small></span><span class="media-arrow" aria-hidden="true">›</span></span><span class="atlas-media-title">'+esc(f.name)+'</span><span class="atlas-media-desc">'+esc(f.desc)+'</span><span class="format-bottom"><span class="atlas-media-meter"><i></i></span><span class="atlas-media-count">'+fmt(d)+' concluídos</span></span></button>';
+    }).join('');
+    document.querySelector('#atlasArchiveCount').textContent=fmt(archiveRead)+' / '+fmt(ATLAS13_ARCHIVE_TOTAL)+' edições lidas';
+    document.querySelector('#atlasArchiveMeter').style.width=Math.min(100,100*archiveRead/ATLAS13_ARCHIVE_TOTAL)+'%';
+    document.querySelector('#atlasOverviewCount').textContent=fmt(activeTitles.length)+' produções · '+fmt(comicTitles.length)+' guias · '+fmt(ATLAS13_ARCHIVE_TOTAL)+' edições';
+  };
+  const oldWorldCard=worldCard;
+  worldCard=function(r,label,caption,symbol){return oldWorldCard(r,label,caption,symbol).replace(/<div class="world-emblem art-world"[^>]*>.*?<\/div>/,glyph(r,'world-symbol'))};
+  const oldPortal=renderPortal;
+  renderPortal=function(){oldPortal();document.querySelectorAll('[data-portal-route]').forEach(b=>{
+    const icon=b.querySelector('.node-icon');if(icon)icon.outerHTML=glyph(b.dataset.portalRoute,'portal-symbol');
+  })};
   const oldRender=render;render=function(){oldRender();drawEra()};
-  drawEra();renderRewardPanel();
+  render();
   // Keep the preview notice clear across all devices and modes.
   const syncText=document.querySelector('#syncText');
   const sync=document.querySelector('#syncStatus');
