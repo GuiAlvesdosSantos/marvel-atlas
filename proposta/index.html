@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101118">
+<meta name="description" content="Seu atlas pessoal de filmes, séries, animações, curtas, quadrinhos e outras histórias da Marvel.">
+<title>Marvel Atlas — Proposta visual</title>
+<link rel="stylesheet" href="../edition15.css?v=15">
+<link rel="stylesheet" href="visual.css?v=1">
+<script src="../data.js?v=10" defer></script><script src="../franchises.js?v=10" defer></script><script src="../edition11-catalog.js?v=14" defer></script><script src="../edition14-audit.js?v=14" defer></script><script src="../game.js?v=10" defer></script><script src="../rewards.js?v=11" defer></script><script src="../runtime.js?v=10" defer></script><script src="../edition8.js?v=15" defer></script><script src="../edition10.js?v=15" defer></script><script src="../app.js?v=15" defer></script>
+<script src="preview.js?v=1" defer></script>
+</head>
+<body class="atlas-preview">
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+ <a href="#" class="brand" id="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-word">Marvel <b>Atlas</b><small>ACERVO INDEPENDENTE</small></span></a>
+ <div class="workspace-nav" aria-label="Áreas do Atlas">
+  <button class="workspace-link" data-workspace="home"><span aria-hidden="true">⌂</span>Visão geral</button>
+  <button class="workspace-link" data-workspace="catalog"><span aria-hidden="true">☷</span>Checklist</button>
+  <button class="workspace-link" data-workspace="collection"><span aria-hidden="true">◇</span>Minha coleção</button>
+ </div>
+ <div class="side-label">BIBLIOTECA</div><nav id="primaryNav" aria-label="Navegação principal"></nav>
+ <a class="atlas11-archive-nav" href="hq.html"><span aria-hidden="true">▤</span><span>Acervo de HQs<small>62.213 edições</small></span><span aria-hidden="true">↗</span></a>
+ <div class="side-label universes-label">CONTINUIDADES <button type="button" class="side-map" id="sideWorlds" aria-label="Ver todas as continuidades">↗</button></div>
+ <nav id="universeNav" aria-label="Universos"></nav>
+ <div class="side-footer"><button class="small-button" id="aboutBtn"><span>ⓘ</span> Sobre o projeto</button><button class="small-button" id="backupBtn"><span>↓</span> Fazer backup</button></div>
+</aside>
+<main>
+<header class="topbar">
+ <button class="menu-button" id="menuBtn" aria-label="Abrir menu" aria-expanded="false">☰</button>
+ <div class="crumb"><span>Marvel Atlas</span><span class="slash">/</span><strong id="crumbText">Visão geral</strong></div>
+ <div class="top-actions"><button class="top-search" id="quickSearch" aria-label="Buscar no catálogo"><span aria-hidden="true">⌕</span><span>Buscar</span><kbd>/</kbd></button><button class="appearance-button" id="appearanceBtn" aria-label="Personalizar aparência" title="Personalizar aparência">◈ <span>Aparência</span></button><a class="stream" href="https://www.disneyplus.com/pt-br" target="_blank" rel="noopener">Disney+ ↗</a><button class="avatar" id="profileBtn" aria-label="Abrir meu perfil">A</button></div>
+</header>
+<section class="dashboard">
+<div class="preview-notice"><span><b>Prévia de design</b> · Progresso de teste separado do seu site principal.</span><a href="../">Voltar ao site atual ↗</a></div>
+<div class="mission-toolbar"><button class="mission-profile player-profile-button" data-v8-profile aria-label="Abrir meu perfil"><span class="profile-mark">A</span><div><strong id="playerDisplayName">Minha jornada</strong><span id="missionSubtitle">Seu progresso</span></div><span class="player-profile-arrow" aria-hidden="true">›</span></button><button id="syncStatus" class="sync-status" data-state="loading" type="button" aria-live="polite"><i></i><span id="syncText">Carregando progresso local…</span></button></div>
+<section id="workspaceHome" class="workspace">
+ <section id="campaignHome" class="campaign-command" aria-label="Minha maratona">
+ <div class="hero-compose">
+  <div class="command-main">
+    <div class="hero-kicker"><i></i> Seu acervo de histórias</div>
+    <h1>Toda a Marvel.<br><em>Uma só jornada.</em></h1>
+    <p>Do cinema aos quadrinhos. Escolha seu universo, acompanhe seu progresso e descubra as conexões entre as histórias.</p>
+    <span id="atlasOverviewCount" class="atlas-overview-count"></span>
+    <div class="command-actions"><button id="continueCampaign" class="command-primary">Continuar maratona</button><button class="outline" data-workspace="catalog">Explorar catálogo <span aria-hidden="true">→</span></button></div>
+  </div>
+  <section class="overview-progress" aria-label="Resumo da coleção">
+    <div class="progress-caption"><span>Seu progresso</span><span id="rankLabel">INICIANTE</span></div>
+    <div class="global-progress" id="ring"><i></i><div class="progress-inner"><strong id="percent">0%</strong><span>da coleção</span></div></div>
+    <div class="overview-heading"><span id="herocount">0 / —</span><small>itens concluídos</small></div>
+  </section>
+ </div>
+ <section class="stats" aria-label="Progresso geral">
+  <button class="stat stat-action" data-quick-status="done"><div class="stat-icon red">✓</div><div><span>Itens concluídos</span><strong id="doneStat">0</strong></div></button>
+  <button class="stat stat-action" data-quick-status="watching"><div class="stat-icon blue">▶</div><div><span>Em andamento</span><strong id="watchingStat">0</strong></div></button>
+  <button class="stat stat-action" data-quick-status="todo"><div class="stat-icon gold">▦</div><div><span>Pendentes</span><strong id="todoStat">0</strong></div></button>
+  <article class="stat"><div class="stat-icon violet">✦</div><div><span>Universos completos</span><strong id="uniStat">0/0</strong></div></article>
+</section>
+ </section>
+<section class="next-card" id="nextCard"><div class="next-icon">▶</div><div class="next-content"><span id="nextLabel">PRÓXIMO NA SUA ROTA</span><strong id="nextTitle">Carregando…</strong><small id="nextMeta"></small></div><button class="outline" id="nextBtn">Ver na lista</button><button class="hero-button compact" id="nextDetail">Abrir ficha</button></section>
+
+ <div class="home-columns">
+  <section class="atlas-media-section panel" aria-labelledby="atlasMediaHeading">
+   <div class="atlas-media-head"><div><h2 id="atlasMediaHeading">Explore o acervo</h2><p>Escolha como prefere continuar.</p></div><button class="text-button" data-route="all">Todos os itens ↗</button></div>
+   <div id="atlasMediaGrid" class="atlas-media-grid"></div>
+   <div class="atlas-archive-feature"><div class="atlas-archive-copy"><h3>Acervo de quadrinhos</h3><p>Checklist por edição desde 1939.</p><div class="atlas-archive-meter"><i id="atlasArchiveMeter"></i></div><small id="atlasArchiveCount"></small></div><a class="outline" href="hq.html">Abrir acervo ↗</a></div>
+  </section>
+  <section class="collection-summary panel">
+   <div class="summary-head"><h2>Minha coleção</h2><button class="text-button" data-workspace="collection">Ver coleção ↗</button></div>
+   <div class="xp-panel" id="xpPanel"><div class="xp-top"><div class="level-emblem"><strong id="playerLevel">1</strong><span>NÍVEL</span></div><div class="player-copy"><small id="playerRank">Iniciante</small><strong id="playerXP">0 XP</strong><span id="xpUntil">250 XP para o próximo nível</span></div></div>
+ <div class="xp-meter" aria-label="Experiência até o próximo nível"><i id="xpFill"></i></div><div class="xp-bottom"><span id="xpBreakdown">0/250 XP</span><button id="gameHelp" class="xp-help">Como funciona?</button></div><button class="reward-quick" data-rewards-open><span class="reward-quick-icon">◆</span><span><strong>Minhas recompensas</strong><small id="rewardQuickCount">0 desbloqueadas</small></span><span aria-hidden="true">›</span></button></div>
+   <div class="summary-rule"></div><button class="outline summary-action" id="achievementsBtn"><span>Conquistas</span><small id="unlockSummary">0/10 desbloqueadas</small><span aria-hidden="true">›</span></button>
+   <button class="outline summary-action" id="missionBoardBtn"><span>Sagas e arcos</span><small>Explore histórias relacionadas</small><span aria-hidden="true">›</span></button>
+  </section>
+ </div>
+ <section class="era-panel panel" aria-labelledby="eraTitle">
+   <div class="era-head"><div><h2 id="eraTitle">Décadas de histórias</h2><p>Explore os lançamentos do acervo por época.</p></div><span id="eraSummary" class="era-summary"></span></div>
+   <div id="eraRail" class="era-rail" role="group" aria-label="Selecione uma década"></div>
+   <div class="era-selection" id="eraSelection" aria-live="polite"></div>
+ </section>
+ <section class="portal-console panel" id="portalConsole" aria-label="Continuidades">
+  <div class="console-header"><div><h2>Continuidades</h2><p>Explore cada universo na sua própria ordem.</p></div><button class="text-button" id="exploreHero">Ver todas <span aria-hidden="true">↗</span></button></div>
+  <div class="portal-layout">
+    <div class="portal-visual">
+      <div class="portal-stage" id="portalStage"><div class="portal-nodes" id="portalNodes" role="group" aria-label="Selecione uma realidade"></div></div>
+      <div class="portal-nav"><button class="portal-reset" id="portalAll" aria-pressed="true">Todo o acervo</button><span id="portalTip" hidden></span><button id="portalMotion" hidden aria-label="Animação">Ⅱ</button></div>
+    </div>
+    <div class="portal-info" id="portalInfo" aria-live="polite">
+      <span id="portalTag" class="overline"></span><h3 id="portalTitle">Todo o acervo</h3><p id="portalDesc"></p>
+      <div class="portal-progress-label"><span>Progresso nesta rota</span><strong id="portalCount">0 / —</strong></div><div class="portal-meter"><div id="portalBar"></div></div>
+      <button class="portal-next" id="heroNext"><span><small id="portalNextLabel">PRÓXIMA PRODUÇÃO</small><strong id="portalNextTitle">Carregando…</strong><span id="portalNextMeta" class="portal-next-meta"></span></span><span aria-hidden="true">›</span></button>
+      <button class="outline" id="portalOpen">Abrir checklist</button>
+      <button id="portalEnter" hidden aria-label="Entrar na rota"><span id="portalSymbol">M</span></button>
+    </div>
+  </div>
+</section>
+</section>
+<section id="workspaceCollection" class="workspace" hidden>
+ <div class="workspace-heading"><div><h1>Minha coleção</h1><p>Recompensas, sagas e estilos conquistados ao longo da sua jornada.</p></div><button class="outline" data-v8-profile>Meu perfil</button></div>
+ <section class="reward-panel" id="rewardPanel" aria-label="Coleção de recompensas">
+ <div class="reward-panel-head"><div><h2>Álbum de colecionáveis</h2><p>Sua coleção de filmes, séries, episódios e quadrinhos.</p></div><button class="reward-collection-btn" data-rewards-open>Ver coleção</button></div>
+ <div class="reward-overview"><div class="reward-collection-stat"><span>COLECIONADOS</span><strong id="rewardTotal">0</strong><small id="rewardTotalLabel">de 0 recompensas</small><div class="reward-meter"><i id="rewardMeter"></i></div></div><div class="reward-display" id="rewardDisplay"></div></div>
+ <div class="reward-panel-foot"><span id="rewardEquippedLabel">Escolha um emblema para seu perfil.</span><button class="text-button" data-rewards-open>Personalizar coleção</button></div>
+</section>
+
+ <div class="collection-columns"><div class="active-campaign atlas13-active" id="activeCampaign" aria-label="Arco em acompanhamento"></div><section class="journey-panel"><div class="journey-panel-head"><div><h2>Próximas conquistas</h2></div><button id="allAchievements" class="text-button">Ver todas ↗</button></div><div id="milestoneCards" class="milestone-cards"></div></section></div>
+ <section class="journey-panel" aria-label="Sagas da coleção"><div class="journey-panel-head"><div><h2>Arcos de histórias</h2><p>Complete histórias relacionadas e conquiste uma edição comemorativa.</p></div><button id="allMissions" class="text-button">Ver todas ↗</button></div><div id="missionCards" class="mission-cards"></div></section>
+ <section class="evolution-panel" id="evolutionPanel" aria-label="Evolução da coleção">
+ <div class="evolution-head"><div><h2>Evolução da coleção</h2><p id="evolutionHint">Ganhe novos estilos de perfil conforme sua coleção cresce.</p></div><button class="outline" data-v8-profile>Meu perfil <span aria-hidden="true">›</span></button></div>
+ <div class="evolution-track" id="evolutionTrack"></div>
+ <div class="evolution-footer"><span id="evolutionCount"></span><button class="text-button" data-v8-profile>Ver personalização</button></div>
+</section>
+
+</section>
+<section class="catalog workspace" id="catalog" hidden>
+  <div class="section-head"><div><div id="trackTag" class="overline">CATÁLOGO GERAL</div><h2 id="sectionTitle">Todo o acervo</h2><p id="sectionDescription"></p></div><div class="view-progress"><span id="viewCount">0 de 0</span><div class="progress-track"><div id="viewBar"></div></div></div></div>
+  <div id="routeNote" class="route-note"></div>
+  <div class="filters">
+    <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Buscar no catálogo…" autocomplete="off" aria-label="Buscar produções"></label>
+    <select id="routeSelect" aria-label="Escolher universo"></select>
+    <select id="order" aria-label="Ordenar"><option value="route">Ordem da rota</option><option value="release">Ano de lançamento</option><option value="alpha">Título A–Z</option></select>
+    <select id="type" aria-label="Tipo de produção"><option value="all">Todos os formatos</option><option>Filme</option><option>Série</option><option>Animação</option><option>Filme animado</option><option>Curta</option><option>Especial</option><option>Motion comic</option><option>Documentário</option><option>HQ</option></select>
+  </div>
+  <section id="atlas11Explorer" class="atlas11-explorer" aria-label="Explorar por continuidade">
+    
+    <label id="atlas11ComicLabel" hidden>Universo / leitura <select id="atlas11Comics" aria-label="Universo dos quadrinhos"></select></label>
+    <label id="atlas11AnimationLabel" hidden>Continuidade animada <select id="atlas11Animation" aria-label="Continuidade animada"></select></label>
+  </section>
+  <div class="filter-line"><div class="segmented" role="group" aria-label="Status de visualização"><button data-status="all" class="active">Todos</button><button data-status="todo">Pendentes</button><button data-status="watching">Em andamento</button><button data-status="done">Concluídos</button></div><div class="view-tools"><span id="resultCount"></span><div class="view-switch" role="group" aria-label="Formato de exibição"><button data-view="list" aria-label="Modo lista" title="Modo lista">☷</button><button data-view="grid" aria-label="Modo cartões" title="Modo cartões">▦</button></div></div></div>
+  <div class="catalog-controls"><button id="collapseAll" class="text-button">Recolher capítulos</button><button id="expandAll" class="text-button" hidden>Expandir capítulos</button></div><div id="list" class="list"></div><div class="atlas11-pagination" id="atlas11Pagination" hidden><button class="outline" id="atlas11Prev">Anterior</button><span id="atlas11Page"></span><button class="outline" id="atlas11Next">Próxima</button></div>
+</section>
+<footer class="footer"><span>Marvel Atlas · Projeto independente de fã, sem afiliação à Marvel/Disney.</span><button id="sourcesBtn">Fontes e metodologia</button></footer>
+</section>
+</main>
+</div>
+<nav class="mobile-nav" aria-label="Navegação rápida"><button data-workspace="home" class="current"><span>⌂</span>Início</button><button data-workspace="catalog"><span>☷</span>Checklist</button><button data-mobile="worlds"><span>◎</span>Universos</button><button data-workspace="collection"><span>◇</span>Coleção</button></nav>
+<div id="shade" class="shade" hidden></div>
+<dialog id="details"><div class="dialog-head"><span class="overline" id="detailTag"></span><button class="close" data-close aria-label="Fechar">×</button></div><div id="detailRewardNotice" class="reward-detail-notice" role="status" aria-live="polite" hidden></div><div id="detailBody"></div></dialog>
+<dialog id="worlds"><div class="dialog-head"><span class="overline">CONTINUIDADES</span><button class="close" data-close aria-label="Fechar">×</button></div><h2>Explore as continuidades</h2><p>Selecione uma continuidade para abrir sua checklist e consultar o progresso.</p><div class="world-grid" id="worldGrid"></div></dialog>
+<dialog id="appearance"><div class="dialog-head"><span class="overline">PERSONALIZAÇÃO</span><button class="close" data-close aria-label="Fechar">×</button></div><h2>Aparência</h2><p>O tema fica salvo neste navegador.</p><div class="theme-grid" id="themeGrid"></div></dialog>
+<dialog id="about"><div class="dialog-head"><span class="overline">SOBRE O ATLAS</span><button class="close" data-close aria-label="Fechar">×</button></div>
+<h2>Uma maratona, muitas realidades.</h2>
+<p>Não existe uma única cronologia para toda a Marvel. Este atlas divide as obras em continuidades e oferece uma sequência de exibição para cada uma.</p>
+<ul>
+<li><strong>MCU:</strong> a rota ampliada integra Studios, Defensores, curtas, realidades alternativas e séries legadas associadas, além de complementos narrativos oficiais como WHIH Newsfront, Peter’s To-Do List e The Daily Bugle. A posição de algumas produções e o cânone da TV legada são discutidos; as fichas registram pontos de corte. O núcleo Studios e Defensores é um recorte opcional, não uma cópia exata da lista Disney+. Helstrom permanece no catálogo geral e em Marvel Television como independente.</li>
+<li><strong>Universos alternativos:</strong> a sequência é narrativa quando possível; nos desenhos e obras independentes, é por época de lançamento ou continuidade. Viagens temporais e flashbacks não são recortados por cena.</li>
+<li><strong>Maratona:</strong> assista às trilogias de Homem-Aranha antes de Sem Volta para Casa e ao universo Fox e filmes legados antes de Deadpool & Wolverine. Os pós-créditos podem revelar eventos de filmes posteriores.</li>
+<li><strong>Checklist:</strong> cada linha representa um filme, curta, especial, série inteira ou temporada separada quando identificada. Nas produções com quantidade de episódios documentada, abra a ficha para registrar quantos já viu; ao completar todos, a entrada será marcada automaticamente.</li>
+<li><strong>Quadrinhos:</strong> os guias de HQs incluem prelúdios, adaptação, eventos e continuidades. Leituras recomendadas não são necessariamente cânone do MCU. O acervo bibliográfico indexa edições por publicação, não pela data ficcional; sua cobertura e origem estão na página do acervo.</li>
+<li><strong>Escopo:</strong> catálogo amplo de adaptações audiovisuais e extras oficiais conhecidos, desde 1944, não uma garantia de inventário absolutamente exaustivo. Jogos, publicidade comum, fan films e a totalidade de documentários e curtas promocionais ainda estão fora do inventário. Versões alternativas e remontagens conhecidas estão em uma trilha separada. Futuras estreias não entram no progresso; pilotos raros e filmes não lançados oficialmente ficam identificados e fora do progresso.</li>
+<li><strong>Onde assistir:</strong> disponibilidade no Brasil varia conforme direitos e assinatura. A indicação Disney+ é uma referência, não uma consulta ao seu catálogo em tempo real. Use o título original para localizar obras raras.</li>
+</ul>
+<p><a href="https://github.com/GuiAlvesdosSantos/marvel-atlas/blob/main/catalog-audit.md" target="_blank" rel="noopener">Auditoria de cobertura (01/01/2027)</a> — novas obras, contagens de episódios corrigidas, guias de leitura e lacunas conhecidas.</p>
+<h3>Fontes consultadas · 01/01/2027</h3>
+<div class="sources"><a href="https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_tie-in_comics" target="_blank" rel="noopener">Lista bibliográfica dos tie-ins MCU</a><a href="https://share.marvel.com/comics/series" target="_blank" rel="noopener">Marvel Comics — catálogo de séries</a><a href="https://www.comics.org/publisher/78/" target="_blank" rel="noopener">Grand Comics Database — Marvel (CC BY-SA)</a><a href="https://www.disneyplus.com/pt-br/explore/articles/marvel-movies-in-order" target="_blank" rel="noopener">Disney+ Brasil — ordem de lançamento</a><a href="https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline" target="_blank" rel="noopener">MCU Timeline — registro da ordem Disney+</a><a href="https://editorial.rottentomatoes.com/guide/marvel-movies-in-order/" target="_blank" rel="noopener">Rotten Tomatoes — cronologia de 2026</a><a href="https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics_publications" target="_blank" rel="noopener">Lista de filmes derivados da Marvel</a><a href="https://en.wikipedia.org/wiki/List_of_television_series_based_on_Marvel_Comics_publications" target="_blank" rel="noopener">Lista de produções para televisão</a><a href="https://wiki.abulsme.com/Marvel_List" target="_blank" rel="noopener">Índice histórico de adaptações</a><a href="https://imprensa.disney.com.br/" target="_blank" rel="noopener">Disney Brasil — próximos lançamentos</a><a href="https://thewaltdisneycompany.com/news/d23-2026-disney-entertainment-showcase/" target="_blank" rel="noopener">D23 2026 — anúncios oficiais</a><a href="https://en.wikipedia.org/wiki/Marvel_Animation" target="_blank" rel="noopener">Marvel Animation — curtas e especiais</a><a href="https://www.wildcometmedia.com/series/jeff-and-his-superhero-friends" target="_blank" rel="noopener">Wild Comet Media — Jeff & seus amigos</a><a href="https://www.wildcometmedia.com/series/fantastic-four-herbie" target="_blank" rel="noopener">Wild Comet Media — Aventuras de H.E.R.B.I.E.</a><a href="https://www.disneyplus.com/explore/articles/avengers-endgame-encore" target="_blank" rel="noopener">Disney+ — Avengers Endgame: Encore</a></div></dialog>
+<dialog id="backup"><div class="dialog-head"><span class="overline">SEU PROGRESSO</span><button class="close" data-close aria-label="Fechar">×</button></div><h2>Gerencie sua maratona</h2><p id="backupDescription">Seu progresso é sincronizado na sua conta ChatGPT. Você pode exportar uma cópia de segurança ou importar um backup anterior.</p><p class="backup-summary" id="backupSummary"></p><p id="backupSync" class="backup-sync" role="status"></p><button class="outline" id="retrySync">Sincronizar agora</button><div class="backup-actions"><button class="hero-button" id="exportBtn">Exportar progresso</button><button class="outline" id="importBtn">Importar backup</button><input id="importFile" type="file" accept="application/json,.json" hidden></div><p id="backupMsg" role="status"></p><hr><button class="danger" id="resetBtn">Zerar filmes, séries e guias</button></dialog>
+<dialog id="missions"><div class="dialog-head"><span class="overline">SAGAS E ARQUIVOS</span><button class="close" data-close aria-label="Fechar">×</button></div><h2>Arcos de histórias</h2><p id="missionsSummary"></p><div class="v8-mission-filters"><label>Status <select id="v8MissionStatus"><option value="all">Todas</option><option value="active">Em andamento</option><option value="pending">Não iniciadas</option><option value="complete">Concluídas</option></select></label><label>Universo <select id="v8MissionRoute"><option value="all">Todos</option><option value="mcu">MCU</option><option value="comics">HQs</option><option value="other">Outros universos</option></select></label></div><div id="missionsGrid" class="mission-cards"></div></dialog>
+<dialog id="missionDetail"><div class="dialog-head"><span class="overline">CAPÍTULOS DO ARCO</span><button class="close" data-close aria-label="Fechar">×</button></div><div id="missionDetailBody"></div></dialog>
+<dialog id="gameGuide"><div class="dialog-head"><span class="overline">COMO FUNCIONA</span><button class="close" data-close aria-label="Fechar">×</button></div><h2>XP e recompensas</h2><p>Seu XP é calculado com base no que você realmente marcou como assistido ou lido. Marcar e desmarcar não acumula pontos extras. Cada filme, série, curta ou HQ concluído, cada episódio ou edição contabilizada, cada arco e cada universo completo desbloqueia uma recompensa única no Álbum de colecionáveis.</p><div class="game-rules"><article><strong>100 XP</strong><span>Filme completo</span></article><article><strong>150 XP</strong><span>Temporada ou série completa, distribuídos entre seus episódios</span></article><article><strong>45 XP</strong><span>Curta, especial ou outra produção sem contagem de episódios</span></article><article><strong>35 / 80 XP</strong><span>HQ de uma edição / conjunto de edições</span></article><article><strong>75 XP</strong><span>Completar um arco</span></article><article><strong>250 XP</strong><span>Avançar um nível</span></article></div><p>Você pode assistir e ler na ordem que quiser. Os arcos orientam, mas não bloqueiam conteúdos. <span id="gameProgressNote">O progresso da conta determina as conquistas, os emblemas e o XP.</span></p></dialog>
+<dialog id="achievements"><div class="dialog-head"><span class="overline">SUAS CONQUISTAS</span><button class="close" data-close aria-label="Fechar">×</button></div><h2>Marcos da coleção</h2><p id="achievementSummary"></p><div id="achievementGrid" class="achievement-grid"></div></dialog>
+<dialog id="rewards" class="reward-dialog" aria-labelledby="rewardHeading">
+ <div class="dialog-head"><span class="overline">COLEÇÃO PESSOAL</span><button class="close" data-close aria-label="Fechar coleção">×</button></div>
+ <div class="reward-dialog-hero"><div><h2 id="rewardHeading">Álbum de colecionáveis</h2><p id="rewardDialogSummary"></p></div><div id="rewardProfilePreview" class="reward-profile-preview"></div></div>
+ <div id="rewardCategories" class="reward-category-stats"></div>
+ <div class="reward-filters"><label class="reward-search"><span>⌕</span><input type="search" id="rewardSearch" aria-label="Buscar recompensa" placeholder="Filme, série, episódio…" autocomplete="off"></label><label><span>Tipo</span><select id="rewardType"><option value="all">Todos</option><option value="film">Filmes</option><option value="series">Séries e temporadas</option><option value="episode">Episódios</option><option value="special">Curtas e outras produções</option><option value="comic">HQs completas</option><option value="issue">Edições de HQ</option><option value="mission">Arcos</option><option value="universe">Universos</option></select></label><label><span>Status</span><select id="rewardStatus"><option value="all">Todos</option><option value="won">Desbloqueados</option><option value="locked">Bloqueados</option></select></label></div>
+ <div class="reward-specific" id="rewardSpecific" hidden><span id="rewardSpecificTitle"></span><button id="rewardClearSource" class="text-button">Limpar filtro</button></div>
+ <p id="rewardResults" class="reward-results" aria-live="polite"></p>
+ <div class="reward-grid" id="rewardGrid"></div>
+ <div class="reward-pagination"><button class="outline" id="rewardPrev">Anterior</button><span id="rewardPage"></span><button class="outline" id="rewardNext">Próxima</button></div>
+ <p class="reward-explanation">Os prêmios acompanham automaticamente suas marcações. Ao desmarcar uma produção ou episódio, a recompensa correspondente volta a ficar bloqueada. A escolha do emblema do perfil fica neste navegador.</p>
+</dialog>
+<dialog id="v8Profile" class="v8-dialog" aria-labelledby="v8ProfileTitle"><div class="dialog-head"><span class="overline">PERFIL DE LEITOR E ESPECTADOR</span><button class="close" data-close aria-label="Fechar perfil">×</button></div><h2 id="v8ProfileTitle">Meu perfil</h2><div id="v8ProfilePreview" class="v8-profile-preview"></div>
+<form id="v8NameForm" class="v8-name-form"><label for="v8Alias">Nome no perfil</label><div><input id="v8Alias" autocomplete="off" maxlength="24" placeholder="Ex.: Explorador"><button class="hero-button" type="submit">Salvar</button></div><small id="v8NameStatus" role="status">Fica salvo apenas neste navegador.</small></form>
+<div class="v8-cosmetic-head"><h3>Estilos do perfil</h3><p>Personalize o perfil com estilos conquistados.</p></div><div class="v8-cosmetics" id="v8Cosmetics"></div>
+<div class="v8-profile-actions"><button class="outline" data-rewards-open>◆ Coleção de emblemas</button><button class="outline" id="v8Backup">↓ Backup do progresso</button></div></dialog>
+<dialog id="v8Inspect" class="v8-dialog v8-inspect" aria-labelledby="v8InspectTitle"><div class="dialog-head"><span class="overline">EDIÇÃO DO ATLAS</span><button class="close" data-v8-close-inspect aria-label="Fechar ficha">×</button></div><div id="v8InspectBody"></div></dialog>
+<div id="rewardNotice" class="reward-notice" role="status" aria-live="polite" hidden><div id="rewardNoticeContent"></div><button data-rewards-open class="reward-notice-action">Ver álbum</button><button id="rewardDismiss" class="reward-notice-close" aria-label="Fechar notificação">×</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body></html>
+
+

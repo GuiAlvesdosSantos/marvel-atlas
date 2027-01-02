@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11121a"><title>Acervo de HQs — Marvel Atlas</title>
+<link rel="stylesheet" href="../hq-archive.css?v=15">
+<script src="hq-archive.js?v=1" defer></script>
+<link rel="stylesheet" href="hq-preview.css?v=1">
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html"><span class="mark" aria-hidden="true">A</span><strong>MARVEL <span>ATLAS</span></strong></a><nav><a href="index.html">Maratona</a><a href="index.html?route=comics">Guias de leitura</a></nav><span class="save" id="saveState" aria-live="polite">Salvo neste navegador</span></header>
+<main><div class="preview-notice"><span><b>Prévia de design</b> · Leituras de teste separadas.</span><a href="../hq.html">Voltar ao acervo atual ↗</a></div>
+<section class="hero">
+<div><p class="eyebrow">Biblioteca de quadrinhos</p><h1>Acervo de quadrinhos.</h1><p>Explore edições catalogadas desde 1939 e acompanhe suas leituras. Para seguir as histórias, consulte os guias de leitura.</p><a class="secondary" href="#catalog">Explorar acervo</a> <a class="secondary quiet" href="index.html?route=comics">Ver guias de leitura</a></div>
+<div class="hero-stats"><div><span>Edições no acervo</span><strong id="total">—</strong></div><div><span>Revistas e séries</span><strong id="seriesCount">—</strong></div><div><span>Minha coleção</span><strong id="done">0</strong><div class="meter"><i id="globalMeter"></i></div><small id="globalPercent">0%</small></div></div>
+</section>
+<section class="panel collection" aria-label="Marcos de leitura"><h2>Marcos da coleção</h2><div class="milestones" id="milestones"></div></section>
+<section class="panel" id="catalog"><div class="panel-head"><div><h2>Acervo de edições</h2><p>Datas de capa/publicação, não a cronologia dos acontecimentos. Edições sem data têm seção própria.</p></div><div class="backup"><button id="exportBtn" class="secondary quiet">Exportar backup</button><button id="importBtn" class="secondary quiet">Importar backup</button><input type="file" accept=".json,application/json" id="importFile" hidden></div></div>
+<div class="controls">
+<label class="search">Buscar revista / série<input type="search" id="search" placeholder="Ex.: Amazing Spider-Man, X-Men, Secret Wars" autocomplete="off"></label>
+<label>Período<select id="year"><option value="1939">1939</option></select></label>
+<label>Progresso<select id="status"><option value="all">Todas</option><option value="pending">Pendentes</option><option value="done">Lidas</option></select></label>
+<label>Ordem<select id="sort"><option value="pub">Publicação / data de capa</option><option value="sale">Data de venda</option><option value="series">Revista, depois edição</option></select></label>
+</div>
+<div class="series-box" id="seriesBox" hidden><div class="series-head"><strong>Revistas encontradas</strong><button id="clearSeries" class="secondary quiet">Limpar seleção</button></div><div id="seriesList"></div></div>
+<div class="result-bar"><strong id="resultCount" aria-live="polite">Carregando dados...</strong><span id="viewProgress"></span><button class="secondary quiet" id="nextUnread">Próxima pendente</button></div>
+<div id="issueList" class="issue-list" aria-busy="true"></div>
+<div class="pagination"><button class="secondary quiet" id="prev">Anterior</button><span id="pageInfo">—</span><button class="secondary quiet" id="next">Próxima</button></div>
+<p id="message" aria-live="polite"></p></section>
+<section class="panel scope"><h2>O que este acervo cobre</h2><p id="coverage">Base bibliográfica: registros Marvel, publicados nos Estados Unidos em inglês, sem variantes de capa; inclui reedições e encadernados catalogados. Registros futuros não contam. A base informa edições publicadas, mas não determina a continuidade ficcional nem garante a existência de toda edição já publicada.</p><p>Fonte dos metadados: <a href="https://www.comics.org/publisher/78/" target="_blank" rel="noopener">Grand Comics Database™ (GCD)</a> via <a href="https://gcdata.org/explore/" target="_blank" rel="noopener">Grand Comics Data Analytics</a>, snapshot de 15/12/2026. Dados adaptados (seleção, deduplicação e formatação) sob <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. <a href="../hq-data/README.md">Metadados e atribuição</a>. Não há páginas, capas oficiais ou downloads de HQs.</p><p>O acervo bibliográfico possui progresso próprio por edição. Guias de leitura mantêm os marcos e recompensas anteriores, sem somar automaticamente as mesmas histórias duas vezes em XP. O arquivo de backup pode guardar as duas listas.</p></section>
+</main>
+<footer>Marvel Atlas · projeto independente de fãs. Não afiliado à Marvel ou à Disney.</footer>
+</body></html>
+

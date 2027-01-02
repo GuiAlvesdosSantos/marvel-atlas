@@ -1,0 +1,41 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),path=require('path');
+const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'proposta/index.html'),'utf8');
+const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
+const store=new Map();
+function createApp(){
+ const nodes=new Map(),listeners=[];
+ class El{
+  constructor(key){this.key=key;this.dataset={};this.style={setProperty:(k,v)=>this.style[k]=v};this.classes=new Set();this.classList={add:x=>this.classes.add(x),remove:x=>this.classes.delete(x),contains:x=>this.classes.has(x),toggle:(x,on)=>{const use=on===undefined?!this.classes.has(x):on;if(use)this.classes.add(x);else this.classes.delete(x);return use}};this.children=[];this.attrs={};this.value=key==='#v8MissionStatus'||key==='#v8MissionRoute'?'all':'';this.open=false;this._inner='';}
+  set innerHTML(v){this._inner=v}get innerHTML(){return this._inner}
+  addEventListener(t,f){this[t]=f}setAttribute(k,v){this.attrs[k]=v}removeAttribute(k){delete this.attrs[k]}showModal(){this.open=true}close(){this.open=false}append(el){nodes.set('#'+el.id,el);this.children.push(el)}remove(){nodes.delete('#'+this.id)}scrollIntoView(){}focus(){}click(){this.onclick?.()}get offsetWidth(){return 100}
+ }
+ function select(s){if(!nodes.has(s)){if(s.startsWith('#')&&!ids.has(s.slice(1)))return null;nodes.set(s,new El(s))}return nodes.get(s)}
+ const doc={documentElement:new El('root'),querySelector:select,querySelectorAll:s=>s==='dialog'?[...ids].filter(id=>['details','worlds','appearance','about','backup','missions','missionDetail','gameGuide','achievements','rewards','v8Profile','v8Inspect'].includes(id)).map(id=>select('#'+id)):[],addEventListener:(k,f)=>listeners.push([k,f]),createElement:k=>new El(k)};
+ const ctx=vm.createContext({document:doc,location:{pathname:'/marvel-atlas/proposta/'},URLSearchParams,window:{addEventListener(){}},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},console,confirm:()=>true,clearTimeout(){},setTimeout(){return 1}});
+ for(const name of ['data.js','franchises.js','edition11-catalog.js','edition14-audit.js','game.js','rewards.js','runtime.js','edition8.js','edition10.js','app.js','proposta/preview.js'])vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),ctx,{filename:name});
+ const run=s=>vm.runInContext(s,ctx);
+ return {run,select,clickData:(key,value)=>{const b=new El('button');b.dataset[key]=value;b.hasAttribute=()=>false;for(const [type,f] of listeners)if(type==='click')f({target:{closest:()=>b}})}};
+}
+
+const originalKey='atlas-universos-marvel-local-v1:/marvel-atlas';
+store.set(originalKey,JSON.stringify({watched:['ca1'],started:[],episodes:{}}));
+let app=createApp(),r=app.run;
+assert.equal(r('LOCAL_KEY'),originalKey+'/proposta');
+assert.equal(r('ARCHIVE_KEY'),'atlas-universos-marvel-archive-v1:/marvel-atlas/proposta');
+assert.equal(r('watched.size'),0);
+assert.equal(r('allTitles.length'),546);
+assert.equal(r('rewardDefs.length'),4413);
+assert.ok(app.select('#eraRail').innerHTML.includes('1930s'));
+assert.ok(app.select('#eraRail').innerHTML.includes('2020s'));
+assert.ok(app.select('#eraSelection').innerHTML.includes('Marvel Comics (1939) #1'));
+assert.ok(r("rewardBadge(rewardById.get('title:ca1'))").includes('format-film'));
+assert.ok(r("rewardBadge(rewardById.get('unit:eyes:1'))").includes('--art-angle:'));
+r("toggle('ca1');changeEpisodes('act1',1)");
+assert.ok(r("watched.has('ca1')"));
+assert.equal(JSON.parse(store.get(originalKey)).watched.length,1);
+assert.equal(JSON.parse(store.get(originalKey)).episodes.act1,undefined);
+app=createApp();r=app.run;
+assert.equal(r('watched.size'),1);
+assert.equal(r("countEp(byId.get('act1'))"),1);
+assert.ok(r("rewardSnapshot().has('title:ca1')"));
+console.log('PASS: isolated preview, all 546 entries and 4413 rewards, decades render, distinct collectible pattern, persistence and stable original data.');

@@ -1,0 +1,16 @@
+:root{--bg:#101117;--panel:#191b24;--text:#f2f3f6;--muted:#b1b5c3;--accent:#ed5966;--gold:#e9c797;--border:#303442;--green:#88d0b2}
+body{background:radial-gradient(ellipse at 90% 0%,#ed59661a,transparent 48%),var(--bg)}
+.top{background:#13151deb}.mark{background:linear-gradient(145deg,#ffa3ac,#ed5966);color:#161822;font-family:system-ui,sans-serif}
+main{max-width:1260px;padding:23px 24px 40px;gap:22px}
+.preview-notice{display:flex;justify-content:space-between;gap:10px;padding:9px 13px;border:1px solid #b7c4eb22;background:#a6b6e409;color:#b7c4eb;border-radius:8px;font-size:11px}.preview-notice a{color:#cbd9ff;text-decoration:none}
+.hero{isolation:isolate;background:linear-gradient(115deg,#ed59661a,#1c2232 65%,#161923);border:1px solid #444654;border-radius:18px;padding:37px;gap:28px;position:relative;overflow:hidden;box-shadow:0 15px 36px #0003}
+.hero:after{display:block;content:"";position:absolute;inset:0 0 0 55%;z-index:-1;pointer-events:none;background:repeating-linear-gradient(135deg,transparent 0 24px,#d3dbff09 25px 26px,transparent 27px 45px)}
+.hero h1{font-family:Inter,system-ui,sans-serif;font-weight:750;font-size:clamp(34px,5vw,60px);letter-spacing:-.055em;margin-top:12px}
+.eyebrow{color:#ffa3ac}.hero-stats{background:#151822bc;border:1px solid #ffffff19;border-radius:12px;box-shadow:0 5px 20px #0002}
+.hero-stats strong{color:#f4f3f8;font-weight:700}.meter i{background:linear-gradient(90deg,#be394c,#ffa3ac)}
+.secondary{background:linear-gradient(110deg,#ffa3ac,#ed5966);border:0;color:#111219;font-weight:730;border-radius:8px}
+.secondary.quiet{border:1px solid #ffffff29;background:#1c2130;color:#e0e4ef}
+.panel h2{font-weight:710;font-size:22px}.milestone{background:linear-gradient(145deg,#232735,#1a1e2a);border-color:#ffffff17;border-radius:10px}.milestone.won{border-color:#e9c797;background:linear-gradient(135deg,#3b302b,#1b1d27)}
+.controls input,.controls select{background:#212532;border-color:#424757}.issue-list{border-radius:11px;border-color:#383e4d}.issue{background:#191c27;border-color:#ffffff0e}.issue:hover{background:#242937}.issue.read{background:#1d302c}
+.series-choice{background:#1e2230}.series-choice:hover,.series-choice.selected{background:#362334}
+@media(max-width:760px){main{padding:15px 15px 32px;gap:18px}.hero{padding:23px 18px;gap:17px}.hero h1{font-size:clamp(34px,9vw,50px)}.preview-notice{font-size:10px;align-items:start}.preview-notice a{text-align:right}}
