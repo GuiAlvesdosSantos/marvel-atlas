@@ -73,11 +73,19 @@ function atlasCoverSpec(r){
  const x=byId.get(r.source),palette=atlasCoverPalettes[(h+n*3)%atlasCoverPalettes.length],secondary=choices[(h+n)%choices.length];
  return {main,secondary,palette,layout:(h+n)%4,year:x?.year||'',title:r.unit?r.subtitle:r.title,issue:r.unit?(r.kind==='issue'?'HQ':'EP')+' '+String(r.unit).padStart(2,'0'):r.kind==='mission'?'ARCO':r.kind==='universe'?'SAGA':r.kind==='film'?'CINEMA':r.kind==='comic'?'HQ':r.kind==='series'?'SÉRIE':'EXTRA'};
 }
+// Typographic collectibles. No pictures or logo artwork are requested or loaded.
+// Titles, issue numbers, categories and dates distinguish each earned edition.
 function atlasComicCover(r,won,size){
- const c=atlasCoverSpec(r),[accent,paper,ink]=c.palette;
- return '<span class="collectible-medal illustrated-medal comic-cover layout-'+c.layout+' '+(won?'claimed':'unclaimed')+' '+size+'" style="--cover-accent:'+accent+';--cover-paper:'+paper+';--cover-ink:'+ink+';--medal:'+accent+'" aria-hidden="true">'+
- '<span class="comic-cover-top"><b>ATLAS</b><i>'+esc(c.issue)+'</i></span><span class="comic-cover-art">'+atlasArtFamilyMarkup(c.main,'comic-main-art')+atlasArtFamilyMarkup(c.secondary,'comic-inset-art')+'</span>'+
- '<span class="comic-cover-title"><strong>'+esc(c.title)+'</strong><small>'+esc(c.year?String(c.year):r.subtitle)+'</small></span>'+(r.unit?'<span class="relic-unit">'+String(r.unit).padStart(2,'0')+'</span>':'')+'<span class="comic-cover-foot">'+(won?'✓ COLECIONADO':'NÃO COLECIONADO')+'</span></span>';
+ if(!r)return '';
+ const x=byId.get(r.source),c=atlasCoverSpec(r);
+ const kind={film:'Cinema',series:'Televisão',episode:'Episódio',comic:'Quadrinhos',issue:'Edição',special:'Especial',mission:'Saga',universe:'Continuidade'}[r.kind]||'Coleção';
+ const unit=r.unit?(r.kind==='issue'?'#'+atlasIssueNumber(x,r.unit):'EP '+String(r.unit).padStart(2,'0')):'';
+ const title=r.unit?r.subtitle:r.title;
+ const short=['avatar-medal','profile-preview-medal','detail-medal','unlock-medal'].includes(size);
+ const mark=r.unit?String(r.kind==='issue'?atlasIssueNumber(x,r.unit):r.unit):({film:'▣',series:'◫',comic:'▤',special:'✧',mission:'◇',universe:'◎'}[r.kind]||'A');
+ return '<span class="collectible-medal editorial-edition '+(won?'claimed':'unclaimed')+' '+size+'" style="--edition-accent:'+r.color+'" aria-hidden="true">'+
+ (short?'<span class="edition-mark">'+esc(mark)+'</span>':'<span class="edition-top"><span>'+esc(kind)+'</span><span>'+esc(x?.year||'Atlas')+'</span></span><span class="edition-title">'+esc(title)+'</span>'+(unit?'<span class="relic-unit">'+esc(unit)+'</span>':'')+'<span class="edition-foot">'+(won?'✓ Conquistado':'Bloqueado')+'</span>')+
+ (short&&r.unit?'<span class="relic-unit" hidden>'+esc(unit)+'</span>':'')+'</span>';
 }
 function initAtlas9(){
  // Motion is limited to a gentle comic-page hover; reduced-motion preferences stay respected.
@@ -86,3 +94,4 @@ function initAtlas9(){
  hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();hero.style.setProperty('--art-dx',((e.clientX-r.left)/r.width-.5)*6+'px')});
  hero.addEventListener('pointerleave',()=>hero.style.setProperty('--art-dx','0px'));
 }
+

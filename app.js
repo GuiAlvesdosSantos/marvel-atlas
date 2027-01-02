@@ -39,6 +39,7 @@ if(savedExtra.episodes&&typeof savedExtra.episodes==='object')for(const [id,valu
 for(const id of watched)started.delete(id);
 let route=settings.route==='linked'?'mcu':atlas13Routes.includes(settings.route)?settings.route:'all',status='all',sort='route',type='all',query='';
 const requestedRoute=new URLSearchParams(location.search||'').get('route');if(atlas13Routes.includes(requestedRoute))route=requestedRoute;
+let workspace=atlas13Routes.includes(requestedRoute)?'catalog':'home';
 let viewMode=['list','grid'].includes(settings.view)?settings.view:'list',theme=themeKeys.includes(settings.theme)?settings.theme:'crimson';
 let portalSelection=route,motionPaused=!!settings.motionPaused;
 let activeCampaignId=franchiseAtlas.campaigns.some(x=>x.id===settings.campaign)?settings.campaign:'origins',openCampaignId=null;
@@ -146,10 +147,21 @@ function routeInfo(r){
  const t=trackMap[r];return [r==='mcu'?'CRONOLOGIA MCU':r==='future'?'EM BREVE':r==='archive'?'REGISTROS HISTÓRICOS':'CONTINUIDADE',t[1],t[2],t[4]]
 }
 function resetFilters(){status='all';sort='route';query='';type='all';atlas11ComicFilter='all';atlas11AnimationFilter='all';atlas11PageIndex=0;$('#search').value='';$('#order').value='route';$('#type').value='all'}
-function setRoute(r,filter='all'){if(!atlas13Routes.includes(r))return;if(r==='linked')r='mcu';route=r;portalSelection=r;setMobile('catalog');resetFilters();status=filter;collapsed.clear();saveSettings();render();closeMenu();if($('#worlds').open)$('#worlds').close();$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})}
+// Separate workspaces keep the catalog one click away without a long dashboard scroll.
+function renderWorkspace(){
+ $('#workspaceHome').hidden=workspace!=='home';$('#catalog').hidden=workspace!=='catalog';$('#workspaceCollection').hidden=workspace!=='collection';
+ $('#crumbText').textContent=workspace==='home'?'Visão geral':workspace==='collection'?'Minha coleção':routeName(route);
+ $$('[data-workspace]').forEach(b=>{const on=b.dataset.workspace===workspace;b.classList.toggle('current',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+}
+function showWorkspace(key,scroll=true){
+ if(!['home','catalog','collection'].includes(key))return;
+ workspace=key;renderWorkspace();renderNav();closeMenu();
+ if(scroll){const target=key==='home'?'#workspaceHome':key==='collection'?'#workspaceCollection':'#catalog';$(target).scrollIntoView({behavior:'smooth',block:'start'})}
+}
+function setRoute(r,filter='all'){if(!atlas13Routes.includes(r))return;if(r==='linked')r='mcu';route=r;portalSelection=r;workspace='catalog';setMobile('catalog');resetFilters();status=filter;collapsed.clear();saveSettings();render();closeMenu();if($('#worlds').open)$('#worlds').close();$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})}
 function closeMenu(){$('#sidebar').classList.remove('open');$('#shade').hidden=true;$('#menuBtn').setAttribute('aria-expanded','false')}
 function openMenu(){$('#sidebar').classList.add('open');$('#shade').hidden=false;$('#menuBtn').setAttribute('aria-expanded','true')}
-function navHTML(r,label,icon,color){const entries=routeItems(r).filter(eligible),d=entries.filter(x=>watched.has(x.id)).length;return '<button class="nav-item '+(route===r?'active':'')+'" data-route="'+r+'" style="--c:'+color+'" '+(route===r?'aria-current="page"':'')+'><span class="nav-icon nav-art">'+atlasArtFamilyMarkup(atlas13FormatMap[r]?.art||atlasArtTracks[r]||(r==='screen'?'film':'rift'))+'</span><span class="nav-name">'+esc(label)+'</span><span class="nav-count">'+(entries.length?d+'/'+entries.length:'')+'</span></button>'}
+function navHTML(r,label,icon,color){const entries=routeItems(r).filter(eligible),d=entries.filter(x=>watched.has(x.id)).length;return '<button class="nav-item '+(workspace==='catalog'&&route===r?'active':'')+'" data-route="'+r+'" style="--c:'+color+'" '+(workspace==='catalog'&&route===r?'aria-current="page"':'')+'><span class="nav-icon" aria-hidden="true"></span><span class="nav-name">'+esc(label)+'</span><span class="nav-count">'+(entries.length?d+'/'+entries.length:'')+'</span></button>'}
 function renderNav(){
  $('#primaryNav').innerHTML=navHTML('all','Todo o acervo','▦','#f44554')+atlas13Formats.map(f=>navHTML(f.id,f.name,'',f.color)).join('')+navHTML('comics','Guias de HQs','HQ','#eabf60');
  $('#universeNav').innerHTML=navHTML('mcu','MCU completo','◆','#f44554')+navHTML('official','MCU · Núcleo Studios e Defensores','◎','#ecaa68')+tracks.filter(t=>!['mcu','comics'].includes(t[0])).map(t=>navHTML(t[0],t[0]==='raimi'?'Homem-Aranha · Raimi':t[0]==='a90'?'Animações dos anos 90':t[0]==='anim'?'Outras animações':t[1].split(' · ')[0],t[3],t[4])).join('');
@@ -198,7 +210,7 @@ function atlas13ArchiveRead(){const saved=getStorage(ARCHIVE_KEY,[]);return Arra
 function renderAtlas13Media(){
  const blocks=atlas13Formats.map(f=>({...f,items:routeItems(f.id).filter(eligible)}));
  const archiveRead=atlas13ArchiveRead(),fmt=n=>n.toLocaleString('pt-BR');
- const card=(f,tag='button',attrs='')=>{const n=f.items.length,d=f.items.filter(x=>watched.has(x.id)).length,p=n?100*d/n:0;return '<'+tag+' class="atlas-media-card '+(route===f.id?'selected':'')+'" '+attrs+' style="--media-accent:'+f.color+';--media-pct:'+p+'%"><span class="atlas-media-art">'+atlasArtFamilyMarkup(f.art)+'</span><span class="atlas-media-body"><span class="atlas-media-title">'+esc(f.name)+'<span aria-hidden="true">↗</span></span><span class="atlas-media-desc">'+esc(f.desc)+'</span><span class="atlas-media-meter"><i></i></span><span class="atlas-media-count">'+fmt(d)+' / '+fmt(n)+' '+(f.id==='comics'?'guias concluídos':'concluídos')+'</span></span></'+tag+'>'};
+ const card=(f,tag='button',attrs='')=>{const n=f.items.length,d=f.items.filter(x=>watched.has(x.id)).length,p=n?100*d/n:0;return '<'+tag+' class="atlas-media-card '+(route===f.id?'selected':'')+'" '+attrs+' style="--media-accent:'+f.color+';--media-pct:'+p+'%"><span class="atlas-media-body"><span class="atlas-media-title">'+esc(f.name)+'</span><span class="atlas-media-desc">'+esc(f.desc)+'</span><span class="atlas-media-meter"><i></i></span><span class="atlas-media-count">'+fmt(d)+' / '+fmt(n)+'</span><span class="media-arrow" aria-hidden="true">›</span></span></'+tag+'>'};
  $('#atlasMediaGrid').innerHTML=blocks.map(f=>card(f,'button','type="button" data-route="'+f.id+'"')).join('')+card({id:'comics',name:'Guias de HQs',desc:'Origens, sagas, eventos e rotas de leitura.',art:'archive',color:'#eabf60',items:comicTitles},'button','type="button" data-route="comics"');
  $('#atlasArchiveCount').textContent=fmt(archiveRead)+' / '+fmt(ATLAS13_ARCHIVE_TOTAL)+' edições lidas';
  $('#atlasArchiveMeter').style.width=Math.min(100,100*archiveRead/ATLAS13_ARCHIVE_TOTAL)+'%';
@@ -228,7 +240,7 @@ function renderItem(x){
  const done=watched.has(x.id),playing=isStarted(x),future=x.track==='future',ok=eligible(x),c=trackMap[x.track][4],n=x.episodes?countEp(x):0;
  const sub=[x.era||'',x.original&&x.original!==x.title?x.original:'',x.track!==route?routeName(x.track):''].filter(Boolean).join(' · ');
  const progress=x.episodes?'<div class="episode-inline"><div class="mini-progress" style="--ep:'+Math.round(100*n/x.episodes)+'%"><i></i></div><span>'+n+'/'+x.episodes+(x.track==='comics'?' ed.':' ep.')+'</span></div>':playing?'<span class="playing-label">Em andamento</span>':'';
- return '<article class="item '+(done?'done ':'')+(playing?'playing ':'')+(!ok?'unavailable ':'')+(future?'future ':'')+'" id="item-'+x.id+'" style="--item-accent:'+c+'"><button type="button" class="check" data-check="'+x.id+'" aria-label="'+esc(done?'Desmarcar '+x.title:'Marcar '+x.title+(x.track==='comics'?' como lido':' como assistido'))+'" aria-pressed="'+done+'" '+(!ok?'disabled':'')+'>'+(future?'◷':!ok?'—':'✓')+'</button><div class="thumb art-thumb" style="--c:'+c+'" aria-hidden="true">'+atlasArtFamilyMarkup(atlasArtForTitle(x))+'</div><button class="item-body item-open" data-detail="'+x.id+'" aria-label="Abrir ficha de '+esc(x.title)+'"><span class="item-title">'+esc(x.title)+'</span><small>'+esc(sub||x.platform)+'</small>'+progress+'</button><div class="item-meta"><span class="pill '+typeClass(x.type)+'">'+esc(x.type)+'</span><span class="year">'+x.year+'</span></div><button type="button" class="detail-button" data-detail="'+x.id+'" aria-label="Ver detalhes de '+esc(x.title)+'">⋯</button></article>'
+ return '<article class="item '+(done?'done ':'')+(playing?'playing ':'')+(!ok?'unavailable ':'')+(future?'future ':'')+'" id="item-'+x.id+'" style="--item-accent:'+c+'"><button type="button" class="check" data-check="'+x.id+'" aria-label="'+esc(done?'Desmarcar '+x.title:'Marcar '+x.title+(x.track==='comics'?' como lido':' como assistido'))+'" aria-pressed="'+done+'" '+(!ok?'disabled':'')+'>'+(future?'◷':!ok?'—':'✓')+'</button><button class="item-body item-open" data-detail="'+x.id+'" aria-label="Abrir ficha de '+esc(x.title)+'"><span class="item-title">'+esc(x.title)+'</span><small>'+esc(sub||x.platform)+'</small>'+progress+'</button><div class="item-meta"><span class="pill '+typeClass(x.type)+'">'+esc(x.type)+'</span><span class="year">'+x.year+'</span></div><button type="button" class="detail-button" data-detail="'+x.id+'" aria-label="Ver detalhes de '+esc(x.title)+'">⋯</button></article>'
 }
 function renderList(){
  const searchTerm=norm(query);
@@ -380,8 +392,8 @@ function renderMissionDetail(id){
  $('#missionDetailBody').innerHTML='<div class="mission-detail-banner" style="--mission:'+m.color+'"><span class="campaign-token art-token">'+atlasArtMission(m)+'</span><div><h2>'+esc(m.name)+'</h2><p>'+esc(m.desc)+'</p><strong>'+m.count+'/'+m.total+' capítulos · '+(m.complete?'Concluída':'Recompensa: 75 XP')+'</strong></div></div><div class="objective-list">'+m.ids.map(id=>{const x=byId.get(id),done=watched.has(id);return '<button class="objective '+(done?'finished':'')+'" data-objective="'+id+'"><span class="objective-state">'+(done?'✓':id===next?'▶':'○')+'</span><span><strong>'+esc(x.title)+'</strong><small>'+esc(x.type)+' · '+x.year+(done?' · Concluído':'')+'</small></span><b>+'+campaignEngine.xpValue(x)+' XP</b></button>'}).join('')+'</div><div class="mission-detail-actions">'+(activeCampaignId!==m.id?'<button class="hero-button" data-activate-mission="'+m.id+'">Acompanhar arco</button>':'')+(next?'<button class="hero-button" data-objective="'+next+'">Continuar próximo capítulo</button>':'<span class="complete-message">✓ Todos os capítulos cumpridos</span>')+'</div>';
 }
 
-function render(){const info=routeInfo(route);$('#trackTag').textContent=info[0];$('#sectionTitle').textContent=info[1];$('#sectionDescription').textContent=info[2];$('#catalog').style.setProperty('--theme',info[3]);$('#crumbText').textContent=info[1];$('#routeNote').innerHTML=chooseRouteNote();renderNav();renderStats();renderWorlds();renderList();renderPortal();renderAchievements();renderGame();renderRewardPanel()}
-function revealNext(){const next=getNext();if(!next)return;if(!routeItems(route).some(x=>x.id===next.id))route=next.track;resetFilters();atlas11PageIndex=Math.max(0,Math.floor(routeItems(route).findIndex(x=>x.id===next.id)/atlas11PageSize));collapsed.clear();saveSettings();render();const el=$('#item-'+next.id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('highlight');setTimeout(()=>el.classList.remove('highlight'),1800)}}
+function render(){const info=routeInfo(route);$('#trackTag').textContent=info[0];$('#sectionTitle').textContent=info[1];$('#sectionDescription').textContent=info[2];$('#catalog').style.setProperty('--theme',info[3]);$('#crumbText').textContent=info[1];$('#routeNote').innerHTML=chooseRouteNote();renderNav();renderStats();renderWorlds();renderList();renderPortal();renderAchievements();renderGame();renderRewardPanel();renderWorkspace()}
+function revealNext(){const next=getNext();if(!next)return;workspace='catalog';if(!routeItems(route).some(x=>x.id===next.id))route=next.track;resetFilters();atlas11PageIndex=Math.max(0,Math.floor(routeItems(route).findIndex(x=>x.id===next.id)/atlas11PageSize));collapsed.clear();saveSettings();render();const el=$('#item-'+next.id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('highlight');setTimeout(()=>el.classList.remove('highlight'),1800)}}
 function atlas11Context(x){
  const links=(atlas11Links[x.id]||[]).filter(l=>byId.has(l.id));
  if(!links.length&&!x.source)return '';
@@ -391,7 +403,7 @@ function atlas11Context(x){
 function renderDetail(x){
  if(!x)return;detailId=x.id;$('#detailTag').textContent=routeName(x.track);const ok=eligible(x),done=watched.has(x.id),playing=isStarted(x),n=countEp(x),c=trackMap[x.track][4],comic=x.track==='comics',unit=comic?'edições':'episódios';
  let episodeCard=x.episodes&&ok?'<div class="episode-panel"><div class="episode-top"><div><strong>Seu progresso de '+unit+'</strong><small>'+n+' de '+x.episodes+(comic?' lidas':' assistidos')+'</small></div><strong>'+Math.round(100*n/x.episodes)+'%</strong></div><div class="episode-meter"><i style="width:'+Math.round(100*n/x.episodes)+'%"></i></div><div class="episode-controls"><button class="outline episode-minus" data-episode="'+x.id+'" data-step="-1" '+(n<=0?'disabled':'')+' aria-label="Retirar uma unidade">−1</button><label><span>'+(comic?'Edições lidas':'Episódios vistos')+'</span><input type="number" min="0" max="'+x.episodes+'" value="'+n+'" data-episode-input="'+x.id+'" aria-label="Quantidade concluída"></label><button class="hero-button compact" data-episode="'+x.id+'" data-step="1" '+(n>=x.episodes?'disabled':'')+'>+1 '+(comic?'edição':'episódio')+'</button></div></div>':'';
- $('#detailBody').innerHTML='<div class="detail-banner" style="--item-accent:'+c+'"><div class="detail-emblem art-detail">'+atlasArtFamilyMarkup(atlasArtForTitle(x))+'</div><span class="pill '+typeClass(x.type)+'">'+esc(x.type)+'</span></div><h2>'+esc(x.title)+'</h2><div class="detail-meta"><span>'+esc(x.original||x.title)+'</span><span>·</span><span>'+x.year+'</span>'+(done?'<span class="pill watched-pill">✓ '+(comic?'Lido':'Assistido')+'</span>':playing?'<span class="pill playing-pill">▶ Em andamento</span>':'')+'</div>'+episodeCard+(comic&&Number.isInteger(x.issueStart)&&n<x.episodes?'<p class="atlas11-next-issue">Próxima edição: #'+atlasIssueNumber(x,n+1)+'</p>':'')+atlas11Context(x)+detailRewards(x)+'<div class="detail-fields">'+(x.era?'<div><strong>Época da história / posição</strong>'+esc(x.era)+'</div>':'')+(x.note?'<div><strong>Nota de maratona</strong>'+esc(x.note)+'</div>':'')+'<div><strong>Onde procurar</strong>'+esc(x.platform)+'<br><small>Disponibilidade no Brasil não verificada em tempo real.</small></div></div><div class="detail-actions">'+(ok?'<button class="hero-button" data-check="'+x.id+'">'+(done?(comic?'Desmarcar lido':'Desmarcar assistido'):(comic?'✓ Marcar como lido':'✓ Marcar como assistido'))+'</button>'+(!done?'<button class="outline" data-start="'+x.id+'">'+(playing?'Mover para pendentes':(comic?'Começar a ler':'▶ Começar a assistir'))+'</button>':''):'<span class="pill">'+(x.track==='future'?'Estreia futura':'Registro histórico')+'</span>')+(x.watchLink?'<a class="outline" href="'+esc(x.watchLink)+'" target="_blank" rel="noopener">Abrir fonte oficial</a>':'')+(x.auditSource&&x.auditSource!==x.watchLink?'<a class="outline" href="'+esc(x.auditSource)+'" target="_blank" rel="noopener">Referência do registro</a>':'')+(!comic?'<a class="outline" href="https://www.justwatch.com/br/busca?q='+encodeURIComponent((x.original||x.title).replace(/ · T\d+$/,''))+'" target="_blank" rel="noopener">Onde assistir</a>':'')+'</div>'
+ $('#detailBody').innerHTML='<div class="detail-banner" style="--item-accent:'+c+'"><span class="pill '+typeClass(x.type)+'">'+esc(x.type)+'</span></div><h2>'+esc(x.title)+'</h2><div class="detail-meta"><span>'+esc(x.original||x.title)+'</span><span>·</span><span>'+x.year+'</span>'+(done?'<span class="pill watched-pill">✓ '+(comic?'Lido':'Assistido')+'</span>':playing?'<span class="pill playing-pill">▶ Em andamento</span>':'')+'</div>'+episodeCard+(comic&&Number.isInteger(x.issueStart)&&n<x.episodes?'<p class="atlas11-next-issue">Próxima edição: #'+atlasIssueNumber(x,n+1)+'</p>':'')+atlas11Context(x)+detailRewards(x)+'<div class="detail-fields">'+(x.era?'<div><strong>Época da história / posição</strong>'+esc(x.era)+'</div>':'')+(x.note?'<div><strong>Nota de maratona</strong>'+esc(x.note)+'</div>':'')+'<div><strong>Onde procurar</strong>'+esc(x.platform)+'<br><small>Disponibilidade no Brasil não verificada em tempo real.</small></div></div><div class="detail-actions">'+(ok?'<button class="hero-button" data-check="'+x.id+'">'+(done?(comic?'Desmarcar lido':'Desmarcar assistido'):(comic?'✓ Marcar como lido':'✓ Marcar como assistido'))+'</button>'+(!done?'<button class="outline" data-start="'+x.id+'">'+(playing?'Mover para pendentes':(comic?'Começar a ler':'▶ Começar a assistir'))+'</button>':''):'<span class="pill">'+(x.track==='future'?'Estreia futura':'Registro histórico')+'</span>')+(x.watchLink?'<a class="outline" href="'+esc(x.watchLink)+'" target="_blank" rel="noopener">Abrir fonte oficial</a>':'')+(x.auditSource&&x.auditSource!==x.watchLink?'<a class="outline" href="'+esc(x.auditSource)+'" target="_blank" rel="noopener">Referência do registro</a>':'')+(!comic?'<a class="outline" href="https://www.justwatch.com/br/busca?q='+encodeURIComponent((x.original||x.title).replace(/ · T\d+$/,''))+'" target="_blank" rel="noopener">Onde assistir</a>':'')+'</div>'
 }
 function detail(id){const x=byId.get(id);if(!x)return;clearRewardNotice();renderDetail(x);if(!$('#details').open)$('#details').showModal()}
 function applyTheme(t){if(!themeKeys.includes(t))return;theme=t;document.documentElement.dataset.theme=t;saveSettings();renderThemes()}
@@ -406,7 +418,8 @@ document.addEventListener('click',e=>{
  if(btn.dataset.activateMission){activeCampaignId=btn.dataset.activateMission;saveSettings();renderGame();$('#missionDetail').close();showToast('Arco selecionado!');return}
  if(btn.dataset.objective){$('#missionDetail').close();detail(btn.dataset.objective);return}
  if(btn.dataset.portalRoute){selectPortal(btn.dataset.portalRoute);return}
- if(btn.dataset.mobile){const key=btn.dataset.mobile;if(key==='home'){setMobile('home');window.scrollTo({top:0,behavior:'smooth'})}else if(key==='worlds'){openWorlds()}else if(key==='catalog'){setMobile('catalog');$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})}else if(key==='missions'){openMissions()}else if(key==='comics'){setRoute('comics');setMobile('comics')}else if(key==='progress'){$('#backupBtn').click()}return}
+ if(btn.dataset.workspace){showWorkspace(btn.dataset.workspace);return}
+ if(btn.dataset.mobile){const key=btn.dataset.mobile;if(key==='home'){showWorkspace('home')}else if(key==='worlds'){openWorlds()}else if(key==='catalog'){showWorkspace('catalog')}else if(key==='missions'){openMissions()}else if(key==='comics'){setRoute('comics');setMobile('comics')}else if(key==='progress'){$('#backupBtn').click()}return}
  if(btn.dataset.route)setRoute(btn.dataset.route);
  if(btn.dataset.status){status=btn.dataset.status;atlas11PageIndex=0;collapsed.clear();renderList()}
  if(btn.dataset.quickStatus)setRoute('all',btn.dataset.quickStatus);
@@ -431,7 +444,7 @@ $('#portalEnter').onclick=$('#portalOpen').onclick=()=>setRoute(portalSelection)
 $('#portalAll').onclick=()=>selectPortal('all');
 $('#portalMotion').onclick=()=>{motionPaused=!motionPaused;saveSettings();renderPortal()};
 $('#menuBtn').onclick=()=>$('#sidebar').classList.contains('open')?closeMenu():openMenu();$('#shade').onclick=closeMenu;
-$('#brand').onclick=e=>{e.preventDefault();setRoute('all');setMobile('home');window.scrollTo({top:0,behavior:'smooth'})};
+$('#brand').onclick=e=>{e.preventDefault();showWorkspace('home')};
 $('#aboutBtn').onclick=$('#sourcesBtn').onclick=()=>{closeMenu();$('#about').showModal()};
 $('#backupBtn').onclick=()=>{closeMenu();$('#backupMsg').textContent='';$('#backup').showModal()};
 function openWorlds(){closeMenu();$('#worlds').showModal()}
@@ -453,9 +466,12 @@ $('#rewardNext').onclick=()=>{rewardPageIndex++;renderRewardGallery();$('#reward
 $('#rewardClearSource').onclick=()=>{rewardSource='';rewardPageIndex=0;renderRewardGallery()};
 $('#rewardDismiss').onclick=clearRewardNotice;
 $('#achievementsBtn').onclick=$('#allAchievements').onclick=()=>{$('#achievements').showModal()};
-$('#continueCampaign').onclick=()=>{const x=getNext();if(x)detail(x.id);else $('#catalog').scrollIntoView({behavior:'smooth'})};
+$('#continueCampaign').onclick=()=>{const x=getNext();if(x)detail(x.id);else showWorkspace('catalog')};
 $('#missionBoardBtn').onclick=$('#allMissions').onclick=openMissions;
 $('#gameHelp').onclick=()=>$('#gameGuide').showModal();
+$('#quickSearch').onclick=()=>{setRoute('all');$('#search').focus()};
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)&&!$$('dialog').some(d=>d.open)){e.preventDefault();$('#quickSearch').click()}});
+
 if(localMode){
  $('#profileBtn').textContent='A';$('.profile-mark').textContent='A';
  $('#backupDescription').textContent='Seu progresso fica neste navegador, sem login ou conta. Use o mesmo navegador e endereço para continuar. Limpar os dados do site ou usar uma aba anônima pode apagar as marcações. Exporte um backup JSON para guardar filmes, guias e edições do acervo ou transferir a outro dispositivo.';
@@ -463,6 +479,6 @@ if(localMode){
  $('#syncText').textContent='Carregando progresso local…';
  $('#gameProgressNote').textContent='O progresso salvo neste navegador determina as conquistas, os emblemas e o XP.';
 }
-document.documentElement.dataset.theme=theme;initAtlasV8();initAtlas9();renderThemes();render();initSync()
+document.documentElement.dataset.theme=theme;initAtlasV8();renderThemes();render();initSync()
 
 

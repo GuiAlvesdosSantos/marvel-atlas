@@ -2,6 +2,12 @@
 
 Projeto independente de fã para organizar maratonas e leituras. Não afiliado à Marvel ou à Disney. Não distribui filmes, páginas de HQs, pôsteres, logotipos oficiais ou arquivos de vídeo. Nomes de obras e franquias são usados para identificação. O autor ainda deve definir a licença do código próprio e revisar atribuições e direitos antes da publicação pública.
 
+## Edição 15 — interface editorial (02/01/2027)
+- Navegação em três espaços: visão geral, checklist e coleção; acervo por formato e continuidades disponíveis sem privilegiar o MCU.
+- Interface sem ilustrações, com tipografia editorial, contraste, tabelas de catálogo e navegação responsiva. Recompensas usam cartões tipográficos originais, sem retratos ou capas.
+- Estilo do acervo bibliográfico harmonizado com a maratona. Mantidos os 387 registros audiovisuais, 159 guias, 62.213 edições e 4.413 recompensas.
+- Nenhum ID, chave de armazenamento ou cálculo de progresso alterado. Backups continuam compatíveis.
+
 ## Edição 14 — auditoria transversal (01/01/2027)
 - 387 registros audiovisuais elegíveis e 159 guias de HQs, com 4.413 recompensas derivadas de progresso.
 - 16 registros inéditos: temporadas de curtas animados, paródias oficiais, documentários e experiências 4D. Onze registros preexistentes ganharam contagem de episódios/segmentos documentada.

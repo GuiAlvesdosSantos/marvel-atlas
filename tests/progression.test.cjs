@@ -88,3 +88,23 @@ app=createApp();r=app.run;
 assert.equal(r("countEp(byId.get('gotgshorts1'))"),3);
 assert.equal(r("rewardSnapshot().has('unit:gotgshorts1:3')"),true);
 console.log('Edition 14 audit and persistence tests passed.');
+
+// Edition 15: separate workspaces and image-free primary UI.
+assert.equal(r('workspace'),'home');
+assert.equal(app.select('#workspaceHome').hidden,false);
+assert.equal(app.select('#catalog').hidden,true);
+app.clickData('workspace','catalog');
+assert.equal(app.select('#workspaceHome').hidden,true);
+assert.equal(app.select('#catalog').hidden,false);
+app.clickData('workspace','collection');
+assert.equal(app.select('#workspaceCollection').hidden,false);
+assert.equal(app.select('#catalog').hidden,true);
+app.clickData('route','mcu');
+assert.equal(r('workspace'),'catalog');
+assert.equal(app.select('#catalog').hidden,false);
+assert.equal(r("countEp(byId.get('gotgshorts1'))"),3);
+const style=fs.readFileSync(path.join(root,'edition15.css'),'utf8');
+assert.ok(!/url\s*\(/i.test(style));
+assert.ok(html.includes('edition15.css?v=15'));
+assert.equal(new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1])).size,[...html.matchAll(/\bid="([^"]+)"/g)].length);
+console.log('PASS: separate workspaces, route navigation, progress preserved, stylesheet with no image URLs.');
