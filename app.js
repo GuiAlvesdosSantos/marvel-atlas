@@ -1,9 +1,10 @@
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const localMode=typeof ATLAS_MODE==='undefined'||ATLAS_MODE==='local';
-// Namespace the project path as Pages repositories can share a single origin.
-const LOCAL_KEY='atlas-universos-marvel-local-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'');
-const ARCHIVE_KEY=LOCAL_KEY.replace('local-v1','archive-v1');
+// One project namespace for the published site, preview and comics archive.
+const atlasKeys=AtlasStorage.keys(location.pathname);
+let localMigrationOK=!localMode;try{if(localMode)localMigrationOK=AtlasStorage.migrate(localStorage,atlasKeys)}catch{}
+const LOCAL_KEY=atlasKeys.progress,ARCHIVE_KEY=atlasKeys.archive;
 const KEY='marvel-atlas-progress-v1', EXTRA='marvel-atlas-progress-extra-v2',SETTINGS=localMode?LOCAL_KEY+':settings':'marvel-atlas-settings-v1';
 const OUTBOX='marvel-atlas-sync-outbox-v4',MIGRATED='marvel-atlas-account-synced-v4';
 const byId=new Map(catalog.map(x=>[x.id,x]));
@@ -44,6 +45,7 @@ let viewMode=['list','grid'].includes(settings.view)?settings.view:'list',theme=
 let portalSelection=route,motionPaused=!!settings.motionPaused;
 let activeCampaignId=franchiseAtlas.campaigns.some(x=>x.id===settings.campaign)?settings.campaign:'origins',openCampaignId=null;
 let cloudLoaded=localMode,syncReady=localMode,syncRunning=false,syncState='loading',pending=new Map(),syncTimer=null;
+const pendingLocal=new Map();
 for(const r of localMode?[]:getStorage(OUTBOX,[])){if(r&&eligible(byId.get(r.id)))pending.set(r.id,r)}
 let atlas11ComicFilter='all',atlas11AnimationFilter='all',atlas11PageIndex=0;const atlas11PageSize=90;
 let detailId=null,toastTimer=null;let equippedReward=typeof settings.equippedReward==='string'?settings.equippedReward:null;const collapsed=new Set();
@@ -61,8 +63,24 @@ function record(id){const x=byId.get(id);return {id,status:watched.has(id)?2:sta
 function applyRecord(r){const x=byId.get(r.id);if(!eligible(x))return;watched.delete(r.id);started.delete(r.id);delete ep[r.id];if(r.status===2){watched.add(r.id);if(x.episodes)ep[r.id]=x.episodes}else if(r.status===1){started.add(r.id);if(x.episodes)ep[r.id]=Math.min(x.episodes,Number(r.episodes)||0)}}
 function setSync(state,message){syncState=state;$('#syncStatus').dataset.state=state;$('#syncText').textContent=message;$('#backupSync').textContent=message;$('#syncStatus').title=localMode?(state==='error'?'Armazenamento indisponível. Exporte um backup.':'Progresso salvo neste navegador'):(state==='error'?'Toque para tentar sincronizar novamente':'Sincronização do seu progresso');}
 async function cloud(method='GET',body){const options={method,credentials:'same-origin',cache:'no-store'};if(body){options.headers={'Content-Type':'application/json'};options.body=JSON.stringify(body);options.keepalive=options.body.length<60000}const res=await fetch('/api/progress',options);if(!res.ok)throw Error('Sincronização indisponível ('+res.status+')');return res.json()}
-function saveLocal(){const ok=persist();setSync(ok?'saved':'error',ok?'Salvo neste navegador':'Não salvo · exporte backup');return ok}
-function queueChanges(ids){if(localMode){saveLocal();return}for(const id of ids)if(eligible(byId.get(id)))pending.set(id,record(id));const local=persist();setSync('saving','Salvando na conta…');if(!local&&pending.size)$('#backupSync').textContent='Salvando na conta. Mantenha a página aberta até confirmar.';flushProgress()}
+function loadLocalSnapshot(data){
+ watched.clear();started.clear();ep={};
+ for(const id of Array.isArray(data?.watched)?data.watched:[])if(eligible(byId.get(id)))watched.add(id);
+ for(const id of Array.isArray(data?.started)?data.started:[])if(eligible(byId.get(id))&&!watched.has(id))started.add(id);
+ if(data?.episodes&&typeof data.episodes==='object')for(const [id,n] of Object.entries(data.episodes)){const x=byId.get(id);if(eligible(x)&&x.episodes&&Number.isFinite(n)){ep[id]=Math.max(0,Math.min(x.episodes,Math.floor(n)));if(ep[id]===x.episodes){watched.add(id);started.delete(id)}else if(ep[id]>0&&!watched.has(id))started.add(id)}}
+}
+function saveLocal(){
+ try{
+  if(!localMigrationOK){localMigrationOK=AtlasStorage.migrate(localStorage,atlasKeys);if(!localMigrationOK)throw Error('Migração pendente')}
+  const latest=AtlasStorage.read(localStorage,LOCAL_KEY);
+  if(latest!==null){if(typeof latest!=='object'||!Array.isArray(latest.watched))throw Error('Save inválido');loadLocalSnapshot(latest)}
+  // Apply only the changed items, not the entire possibly stale state of a tab.
+  for(const change of pendingLocal.values())applyRecord(change);
+  if(latest===null||pendingLocal.size){if(!persist())throw Error('Gravação não confirmada');pendingLocal.clear()}
+  setSync('saved','Salvo neste navegador');return true;
+ }catch{for(const change of pendingLocal.values())applyRecord(change);setSync('error','Não salvo · exporte backup');return false}
+}
+function queueChanges(ids){if(localMode){for(const id of ids)if(eligible(byId.get(id)))pendingLocal.set(id,record(id));saveLocal();return}for(const id of ids)if(eligible(byId.get(id)))pending.set(id,record(id));const local=persist();setSync('saving','Salvando na conta…');if(!local&&pending.size)$('#backupSync').textContent='Salvando na conta. Mantenha a página aberta até confirmar.';flushProgress()}
 async function flushProgress(){
  if(localMode)return;
  if(syncRunning||!syncReady)return;
@@ -85,18 +103,25 @@ async function initSync(){
  }catch(e){syncRunning=false;syncReady=true;setSync('error','Sem conexão · tentar de novo');syncTimer=setTimeout(initSync,6000)}
 }
 function allowChange(){if(!syncReady){showToast('Aguarde, carregando seu progresso da conta.');return false}return true}
-function retrySync(){if(localMode){saveLocal();return}clearTimeout(syncTimer);if(syncRunning)return;if(pending.size&&syncReady&&cloudLoaded)flushProgress();else initSync()}
+function retrySync(){if(localMode){saveLocal();render();return}clearTimeout(syncTimer);if(syncRunning)return;if(pending.size&&syncReady&&cloudLoaded)flushProgress();else initSync()}
 if(!localMode){window.addEventListener('online',retrySync);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!syncRunning)retrySync()});}
-if(localMode)window.addEventListener('storage',e=>{
- if(e.key!==LOCAL_KEY&&e.key!==null)return;
- if(syncState==='error')return; // preserve unsaved in-memory progress for export
- const data=getStorage(LOCAL_KEY,{});watched.clear();started.clear();ep={};
- for(const id of Array.isArray(data.watched)?data.watched:[])if(eligible(byId.get(id)))watched.add(id);
- for(const id of Array.isArray(data.started)?data.started:[])if(eligible(byId.get(id))&&!watched.has(id))started.add(id);
- if(data.episodes&&typeof data.episodes==='object')for(const [id,n] of Object.entries(data.episodes)){const x=byId.get(id);if(eligible(x)&&x.episodes&&Number.isFinite(n)){ep[id]=Math.max(0,Math.min(x.episodes,Math.floor(n)));if(ep[id]===x.episodes){watched.add(id);started.delete(id)}else if(ep[id]>0&&!watched.has(id))started.add(id)}}
- render();if(detailId&&$('#details').open)renderDetail(byId.get(detailId));
-});
+function refreshLocalFromStorage(){
+ if(syncState==='error'||pendingLocal.size)return; // preserve unsaved changes for retry or export
+ try{
+  const data=AtlasStorage.read(localStorage,LOCAL_KEY);
+  if(data===null){if(watched.size||started.size)setSync('error','Save removido · exporte backup');return}
+  if(!Array.isArray(data.watched))throw Error('Save inválido');
+  loadLocalSnapshot(data);render();if(detailId&&$('#details').open)renderDetail(byId.get(detailId));
+ }catch{setSync('error','Não salvo · exporte backup')}
+}
+if(localMode){window.addEventListener('storage',e=>{
+ if(e.key===LOCAL_KEY||e.key===null)refreshLocalFromStorage();
+ else if(e.key===ARCHIVE_KEY)render();
+ else if(e.key===SETTINGS+':profile-v8'){atlasV8State=null;render()}
+});window.addEventListener('focus',refreshLocalFromStorage);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshLocalFromStorage()});
+}
 function saveSettings(){try{localStorage.setItem(SETTINGS,JSON.stringify({route,view:viewMode,theme,motionPaused,campaign:activeCampaignId,equippedReward}))}catch(e){}}
 function refreshAfterChange(id,message,prior){queueChanges([id]);render();const x=byId.get(id);if(detailId===id&&$('#details').open)renderDetail(x);
  const now=gameSnapshot(),delta=prior?now.player.xp-prior.player.xp:0;
@@ -474,7 +499,7 @@ document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&
 
 if(localMode){
  $('#profileBtn').textContent='A';$('.profile-mark').textContent='A';
- $('#backupDescription').textContent='Seu progresso fica neste navegador, sem login ou conta. Use o mesmo navegador e endereço para continuar. Limpar os dados do site ou usar uma aba anônima pode apagar as marcações. Exporte um backup JSON para guardar filmes, guias e edições do acervo ou transferir a outro dispositivo.';
+ $('#backupDescription').textContent='O site e a prévia compartilham seu progresso neste navegador. Atualizações e abas normais mantêm as marcações; outro navegador ou aparelho tem um save independente. Limpar os dados do site ou fechar o modo anônimo pode remover seu save. Exporte e importe o backup para transferir seu progresso.';
  $('#retrySync').textContent='Verificar salvamento';
  $('#syncText').textContent='Carregando progresso local…';
  $('#gameProgressNote').textContent='O progresso salvo neste navegador determina as conquistas, os emblemas e o XP.';

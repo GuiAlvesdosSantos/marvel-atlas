@@ -1,5 +1,5 @@
 'use strict';
-// Preview only: shared catalogue and logic, isolated storage by /proposta/ path.
+// Preview only: shared catalogue, logic and local progress with the published site.
 (function(){
   const decades=[...new Set(allTitles.map(x=>Math.floor(x.year/10)*10))].sort((a,b)=>a-b);
   let decade=decades[0];
@@ -104,5 +104,5 @@
   // Keep the preview notice clear across all devices and modes.
   const syncText=document.querySelector('#syncText');
   const sync=document.querySelector('#syncStatus');
-  if(sync&&syncText){sync.title='Salvamento separado: somente desta demonstração.'}
+  if(sync&&syncText&&sync.dataset.state==='saved'){sync.title='Salvo neste navegador · compartilhado com o site principal.'}
 })();
