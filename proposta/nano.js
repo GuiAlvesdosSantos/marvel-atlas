@@ -51,21 +51,21 @@
     const ax=w*(.52+.34*Math.sin(time*.39+.3)),ay=h*(.48+.25*Math.cos(time*.49));
     const gx=near?Math.max(0,Math.min(w,mx)):ax,gy=near?Math.max(0,Math.min(h,my)):ay;
     const reach=Math.max(116,Math.min(w*.39,260));
-    const blue=[104,151,240],soft=[220,226,246],muted=[133,148,189];
+    const blue=[82,178,203],soft=[255,224,170],muted=[143,177,196];
     ctx.clearRect(0,0,w,h);
     // Soft light beneath the sharply resolved dots, following the user's pointer.
     const glow=ctx.createRadialGradient(gx,gy,0,gx,gy,Math.max(200,w*.42));
-    glow.addColorStop(0,rgba(near?.25:(f.hero?.13:.08)));
-    glow.addColorStop(.5,rgba(near?.09:.035));glow.addColorStop(1,rgba(0));
+    glow.addColorStop(0,rgba(near?.20:(f.hero?.045:.04)));
+    glow.addColorStop(.5,rgba(near?.065:.018));glow.addColorStop(1,rgba(0));
     ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
     const bx=w*(.22+.16*Math.sin(time*.33+1.6)),by=h*(.73+.18*Math.cos(time*.29));
     const second=ctx.createRadialGradient(bx,by,0,bx,by,Math.max(170,w*.58));
-    second.addColorStop(0,rgba(f.hero?.11:.07,blue));second.addColorStop(1,rgba(0,blue));
+    second.addColorStop(0,rgba(f.hero?.045:.04,blue));second.addColorStop(1,rgba(0,blue));
     ctx.fillStyle=second;ctx.fillRect(0,0,w,h);
     // Draw only 32 joined paths (four colour families × eight alpha levels)
     // rather than thousands of independent fill calls.
     const buckets=f.buckets;for(const b of buckets)b.length=0;
-    const colors=[muted,blue,rgb,soft],radiusMax=f.step*.365;
+    const colors=[muted,blue,rgb,soft],radiusMax=f.step*.32;
     for(const p of f.nodes){
       const waveA=(Math.sin(p.phase-time*.92)+1)*.5;
       const waveB=(Math.sin(p.secondary+time*.59)+1)*.5;
@@ -91,7 +91,12 @@
       const chroma=(Math.sin(p.px*5.7-p.py*2+time*.23)+1)*.5;
       let family=chroma>.58?2:chroma<.32?1:0;
       if(active>.24)family=active>.79?3:2;
-      const contrast=(f.hero?.19:.12)+tone*(f.hero?.61:.49)+active*.54;
+      // Preserve the portrait and typography: the texture becomes finer over the artwork.
+      // The active ripple remains bright even where the resting dots are subtle.
+      const imageZone=w<600?Math.max(0,Math.min(1,(p.py-.36)/.45)):Math.max(0,Math.min(1,(p.px-.32)/.38));
+      const artQuiet=f.hero&&artEnabled?1-.47*imageZone:1;
+      const ambient=artEnabled?.38:.61;
+      const contrast=((f.hero?.15:.10)+tone*ambient)*artQuiet+active*.66;
       const level=Math.min(7,Math.max(0,Math.round(contrast*7)));
       if(level>0)buckets[family*8+level].push(p);
     }

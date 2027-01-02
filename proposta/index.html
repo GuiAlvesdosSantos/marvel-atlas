@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="visual.css?v=4">
 <script src="../data.js?v=10" defer></script><script src="../franchises.js?v=10" defer></script><script src="../edition11-catalog.js?v=14" defer></script><script src="../edition14-audit.js?v=14" defer></script><script src="../game.js?v=10" defer></script><script src="../rewards.js?v=11" defer></script><script src="../runtime.js?v=10" defer></script><script src="../edition8.js?v=15" defer></script><script src="../edition10.js?v=15" defer></script><script src="../app.js?v=15" defer></script>
 <script src="preview.js?v=4" defer></script>
-<link rel="stylesheet" href="nano.css?v=5.1">
-<script src="nano.js?v=5" defer></script>
+<link rel="stylesheet" href="nano.css?v=6">
+<script src="nano.js?v=6" defer></script>
 </head>
 <body class="atlas-preview"><canvas class="nano-background" data-nano="page" aria-hidden="true"></canvas>
 <div class="shell">
@@ -37,8 +37,8 @@
 <div class="preview-notice"><span><b>Prévia de design</b> · Progresso de teste separado do seu site principal.</span><div class="preview-actions"><button type="button" data-nano-toggle aria-pressed="true"><span class="nano-switch" aria-hidden="true"></span><span data-nano-label>Fundo interativo</span></button><button type="button" data-art-toggle aria-pressed="true"><span class="nano-switch" aria-hidden="true"></span><span data-art-label>Arte de fundo</span></button><a href="../">Voltar ao site atual ↗</a></div></div>
 <div class="mission-toolbar"><button class="mission-profile player-profile-button" data-v8-profile aria-label="Abrir meu perfil"><span class="profile-mark">A</span><div><strong id="playerDisplayName">Minha jornada</strong><span id="missionSubtitle">Seu progresso</span></div><span class="player-profile-arrow" aria-hidden="true">›</span></button><button id="syncStatus" class="sync-status" data-state="loading" type="button" aria-live="polite"><i></i><span id="syncText">Carregando progresso local…</span></button></div>
 <section id="workspaceHome" class="workspace">
- <section id="campaignHome" class="campaign-command" aria-label="Minha maratona"><canvas data-nano="hero" class="nano-hero" aria-hidden="true"></canvas>
- <div class="hero-compose">
+ <section id="campaignHome" class="campaign-command" aria-label="Minha maratona">
+ <div class="hero-compose"><div class="hero-scene" aria-hidden="true"></div><canvas data-nano="hero" class="nano-hero" aria-hidden="true"></canvas>
   <div class="command-main">
     <div class="hero-kicker"><i></i> Seu acervo de histórias</div>
     <h1>Toda a Marvel.<br><em>Uma só jornada.</em></h1>
@@ -46,12 +46,12 @@
     <span id="atlasOverviewCount" class="atlas-overview-count"></span>
     <div class="command-actions"><button id="continueCampaign" class="command-primary">Continuar maratona</button><button class="outline" data-workspace="catalog">Explorar catálogo <span aria-hidden="true">→</span></button></div>
   </div>
+ </div>
   <section class="overview-progress" aria-label="Resumo da coleção">
     <div class="progress-caption"><span>Seu progresso</span><span id="rankLabel">INICIANTE</span></div>
     <div class="global-progress" id="ring"><i></i><div class="progress-inner"><strong id="percent">0%</strong><span>da coleção</span></div></div>
     <div class="overview-heading"><span id="herocount">0 / —</span><small>itens concluídos</small></div><div class="nano-hint"><span class="nano-hint-dot" aria-hidden="true"></span><span class="pointer-hint">Passe o mouse pelos pontos</span><span class="touch-hint">Toque nos pontos para criar uma onda</span></div>
   </section>
- </div>
  <section class="stats" aria-label="Progresso geral">
   <button class="stat stat-action" data-quick-status="done"><div class="stat-icon red">✓</div><div><span>Itens concluídos</span><strong id="doneStat">0</strong></div></button>
   <button class="stat stat-action" data-quick-status="watching"><div class="stat-icon blue">▶</div><div><span>Em andamento</span><strong id="watchingStat">0</strong></div></button>
