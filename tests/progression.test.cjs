@@ -12,7 +12,7 @@ function createApp(){
  function select(s){if(!nodes.has(s)){if(s.startsWith('#')&&!ids.has(s.slice(1)))return null;nodes.set(s,new El(s))}return nodes.get(s)}
  const doc={documentElement:new El('root'),querySelector:select,querySelectorAll:s=>s==='dialog'?[...ids].filter(id=>['details','worlds','appearance','about','backup','missions','missionDetail','gameGuide','achievements','rewards','v8Profile','v8Inspect'].includes(id)).map(id=>select('#'+id)):[],addEventListener:(k,f)=>listeners.push([k,f]),createElement:k=>new El(k)};
  const ctx=vm.createContext({document:doc,location:{pathname:'/marvel-atlas/'},URLSearchParams,window:{addEventListener(){}},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},console,confirm:()=>true,clearTimeout(){},setTimeout(){return 1}});
- for(const name of ['data.js','franchises.js','edition11-catalog.js','game.js','rewards.js','runtime.js','edition8.js','edition10.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),ctx,{filename:name});
+ for(const name of ['data.js','franchises.js','edition11-catalog.js','edition14-audit.js','game.js','rewards.js','runtime.js','edition8.js','edition10.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),ctx,{filename:name});
  const run=s=>vm.runInContext(s,ctx);
  return {run,select,clickData:(key,value)=>{const b=new El('button');b.dataset[key]=value;b.hasAttribute=()=>false;for(const [type,f] of listeners)if(type==='click')f({target:{closest:()=>b}})}};
 }
@@ -72,3 +72,19 @@ r("setRoute('films');query='Wolverine';renderList()");
 assert.equal(r("routeItems('films').every(x=>atlas13FormatOf(x)==='films')"),true);
 assert.ok(!app.select('#list').innerHTML.includes('item-hq-'));
 console.log('PASS: general scope, release ordering, complete non-overlapping format groups, prior crossover route, MCU continuity, saved route, independent archive counter and scoped search.');
+
+assert.equal(r('new Set(catalog.map(x=>x.id)).size'),r('catalog.length'));
+assert.equal(r("byId.get('gotgshorts1').episodes"),10);
+assert.equal(r("byId.get('meetspidey4').episodes"),10);
+assert.equal(r("byId.get('hulktv1').episodes"),10);
+assert.equal(r("atlasIssueNumber(byId.get('hq-secretempire'),1)"),0);
+assert.equal(r("atlasIssueNumber(byId.get('hq-secretempire'),11)"),10);
+assert.equal(r("routeItems('shorts').some(x=>x.id==='sporigins17')"),true);
+assert.equal(r("routeItems('comics').some(x=>x.id==='hq-doomworld')"),true);
+assert.equal(r("routeItems('mcu').some(x=>x.id==='gotgshorts1')"),false);
+assert.equal(r("atlas11Links.gotga.some(x=>x.id==='gotgshorts1')"),true);
+r("changeEpisodes('gotgshorts1',3)");
+app=createApp();r=app.run;
+assert.equal(r("countEp(byId.get('gotgshorts1'))"),3);
+assert.equal(r("rewardSnapshot().has('unit:gotgshorts1:3')"),true);
+console.log('Edition 14 audit and persistence tests passed.');

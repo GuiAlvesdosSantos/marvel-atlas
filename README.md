@@ -2,6 +2,13 @@
 
 Projeto independente de fã para organizar maratonas e leituras. Não afiliado à Marvel ou à Disney. Não distribui filmes, páginas de HQs, pôsteres, logotipos oficiais ou arquivos de vídeo. Nomes de obras e franquias são usados para identificação. O autor ainda deve definir a licença do código próprio e revisar atribuições e direitos antes da publicação pública.
 
+## Edição 14 — auditoria transversal (01/01/2027)
+- 387 registros audiovisuais elegíveis e 159 guias de HQs, com 4.413 recompensas derivadas de progresso.
+- 16 registros inéditos: temporadas de curtas animados, paródias oficiais, documentários e experiências 4D. Onze registros preexistentes ganharam contagem de episódios/segmentos documentada.
+- 36 guias adicionais, incluindo origens da Terra-616, eventos centrais modernos e a ordem intercalada de House of X/Powers of X. A numeração de edições #0 agora é exibida corretamente.
+- Nenhum ID antigo ou chave local alterado. As novas unidades passam a ter progresso e recompensas; conclusões anteriores são preservadas.
+- Confira [a auditoria de cobertura e as fontes](catalog-audit.md). O acervo bibliográfico permanece com 62.213 registros; não é uma garantia de exaustividade.
+
 ## Edição 13 — todo o acervo Marvel
 - Página inicial por formato: filmes, séries, animações, curtas e especiais, extras e versões, guias de HQs e acervo bibliográfico.
 - A rota geral inclui as produções audiovisuais e os guias de leitura, em ordem editorial/de lançamento. As continuidades, inclusive a cronologia ampliada do MCU, permanecem selecionáveis separadamente.
@@ -48,7 +55,7 @@ Para rodar no computador, abra um terminal na pasta do projeto, execute `python 
 
 ## Escopo do catálogo
 
-A rota MCU completo integra 83 entradas do núcleo Studios/Defensores, 16 de TV associada e 5 complementos ou animações de ramos relacionados = 104 entradas. Inclui Agente Carter T1/T2 antes do One-Shot na ordem narrativa sugerida; as datas e continuidades do curta e de algumas séries são discutidas. A ordem é por produção/temporada, com notas de cortes de episódios quando disponíveis. Helstrom permanece no catálogo geral como independente. O catálogo audiovisual tem 366 entradas marcáveis; as 22 HQs são uma seleção introdutória. Não é uma garantia de exaustividade nem de disponibilidade no streaming brasileiro.
+A rota MCU completo integra 83 entradas do núcleo Studios/Defensores, 16 de TV associada e 5 complementos ou animações de ramos relacionados = 104 entradas. Inclui Agente Carter T1/T2 antes do One-Shot na ordem narrativa sugerida; as datas e continuidades do curta e de algumas séries são discutidas. A ordem é por produção/temporada, com notas de cortes de episódios quando disponíveis. Helstrom permanece no catálogo geral como independente. O catálogo audiovisual tem 387 entradas marcáveis; os 159 guias de HQs são seleções por história, não o acervo integral. Não é uma garantia de exaustividade nem de disponibilidade no streaming brasileiro.
 
 Para futuras atualizações, publique os novos arquivos sem alterar a URL nem a chave de armazenamento existente.
 

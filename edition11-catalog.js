@@ -149,7 +149,7 @@ for(const [id,year,group,name,start,end,note,related] of atlas11ComicRows){
 const atlasOldIssueStarts={'hq-galactus':48,'hq-dofp':141,'hq-newx':114};
 for(const [id,start] of Object.entries(atlasOldIssueStarts))catalog.find(x=>x.id===id).issueStart=start;
 for(const x of catalog.filter(x=>x.track==='comics'&&!x.issueStart)){const m=x.title.match(/#(\d+)/);if(m)x.issueStart=+m[1]}
-function atlasIssueNumber(x,unit){return x?.track==='comics'&&x.issueStart?x.issueStart+unit-1:unit}
+function atlasIssueNumber(x,unit){return x?.track==='comics'&&Number.isInteger(x.issueStart)?x.issueStart+unit-1:unit}
 const atlas11ExistingReads={
  ca1:['hq-cap1'],ff6:['hq-ff1','hq-galactus'],im1:['hq-tos39'],im3:['hq-extremis','hq-iron128'],x1:['hq-x1'],xdo:['hq-dofp'],ca3:['hq-cw'],av3:['hq-ig','hq-thanosquest'],av4:['hq-ig','hq-iw','hq-ic'],doom:['hq-sw84','hq-sw15','hq-ff5'],sm3:['hq-af15','hq-asm50','hq-spiderverse'],dd1:['hq-dd1'],verse1:['hq-af15','hq-ultfallout','hq-ultmiles'],verse2:['hq-spiderverse'],x971:['hq-x1','hq-gsx1'],hulkv:['hq-wolverine82'],gotg1:['hq-annihilation'],wi1:['hq-whatif77']
 };
@@ -190,3 +190,4 @@ const atlas11AnimationOrder={
 // Stage by series within alternate universes, with crossover positions explained rather than claimed.
 const atlas11MCUOrder=['eyes','ca1','act1','act2','acshot','cm','im1','im2','hulk','hammer','thor1','consult','av1','item47','aos1','thor2','im3','hail','ca2','aos2','gotg1','groot1','gotg2','groot2','dd1','jj1','av2','aos3','whih1','ant1','dd2','lc1','if1','def','whih2','ca3','aos4','slingshot','inh','bw','bp1','sm1','pun1','ds1','jj2','lc2','if2','dd3','thor3','aos5','cd1','run1','pun2','jj3','ant2','av3','cd2','run2','av4','run3','aos6','aos7','loki1','wi1','wv','sc','fws','petertodo','sm2','bugle','et','sm3','ds2','hawk','moon','bp2','echo','sh','msm','thor4','ironheart','wolf','hol','ant3','gotg3','si','marvels','loki2','wi2','dw','agatha','wi3','yfns','mz','dba1','ca4','thunder','ff6','wonder','dba2','punlast','vision','sm4','doom'];
 function atlas11Ordered(items,ids){const map=new Map(items.map(x=>[x.id,x]));const ordered=ids.map(id=>map.get(id)).filter(Boolean);const seen=new Set(ordered.map(x=>x.id));return [...ordered,...items.filter(x=>!seen.has(x.id))]}
+
