@@ -234,3 +234,6 @@
  :root[data-atlas-art=off] .atlas-preview .hero-compose .command-main{background:transparent}
  .hq-nano .hero:before{background-position:100% 44%;opacity:.35}
 }
+/* Use the scenery-only left portion of the photograph on the full page.
+   The ensemble remains exclusive to the feature area, avoiding doubled portraits. */
+.atlas-preview:before{background-position:center,left bottom;background-size:cover,max(285vw,185vh) auto}
