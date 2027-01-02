@@ -2,6 +2,12 @@
 
 Projeto independente de fã para organizar maratonas e leituras. Não afiliado à Marvel ou à Disney. Não distribui filmes, páginas de HQs, pôsteres, logotipos oficiais ou arquivos de vídeo. Nomes de obras e franquias são usados para identificação. O autor ainda deve definir a licença do código próprio e revisar atribuições e direitos antes da publicação pública.
 
+## Edição 13 — todo o acervo Marvel
+- Página inicial por formato: filmes, séries, animações, curtas e especiais, extras e versões, guias de HQs e acervo bibliográfico.
+- A rota geral inclui as produções audiovisuais e os guias de leitura, em ordem editorial/de lançamento. As continuidades, inclusive a cronologia ampliada do MCU, permanecem selecionáveis separadamente.
+- 48 novas imagens temáticas originais, em linguagem de fotografia cinematográfica; não são capas, pôsteres ou símbolos oficiais. IDs dos títulos, emblemas, recompensas e dados persistidos não mudaram.
+- O contador geral soma apenas produções e guias; o acervo de edições exibe seu progresso independente, para não contabilizar a mesma história duas vezes.
+
 ## Edição 12 — visual cinematográfico
 - Estilo editorial, iluminação e composições originais em CSS, sem incorporar novas imagens de franquias.
 - Interface da maratona e acervo com tipografia mais sóbria; mapa interativo, vista de coleção, XP, temas, rotas e salvamento original preservados.
@@ -69,4 +75,5 @@ Mais de 3.200 recompensas na versão atual: uma por produção concluída e por 
 ## Edição 10 — Páginas do multiverso
 
 Direção editorial de histórias em quadrinhos, em vez de fantasia/RPG: arte narrativa original, novo índice visual de universos, sagas como arcos de histórias, capas colecionáveis de cinema, TV e HQ. As ilustrações usam três folhas de 16 motivos cada (48 imagens) com uma identidade de capa derivada do título, ano, edição, paleta, combinação de dois motivos e layout; não são pôsteres, capas oficiais nem 3.246 desenhos independentes. A arte é gerada especialmente para este projeto. As recompensas, missões e níveis mantêm IDs/condições/XP e dados locais existentes; o botão principal retoma a próxima produção da rota. Teste: `node tests/progression.test.cjs`.
+
 

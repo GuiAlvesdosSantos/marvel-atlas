@@ -53,3 +53,22 @@ r("toggle('im2');toggle('im3')");assert.equal(r("rewardSnapshot().has('mission:a
 r("$('#v8MissionStatus').value='complete';renderV8Missions()");assert.ok(app.select('#missionsGrid').innerHTML.includes('Legado de armadura'));
 console.log('PASS: expanded AV and HQ, 16 valid missions, expanded rewards, profile persistence, XP, equipment, episode reward, removal and restored unlock, filters.');
 
+
+// Edition 13: formats partition the audiovisual catalog, with comics in the general list.
+assert.equal(r("routeItems('all').filter(eligible).length"),r('activeTitles.length+comicTitles.length'));
+assert.equal(r("routeItems('all').filter(eligible)[0].id"),'hq-marvel1');
+assert.equal(r("routeItems('all').every((x,i,a)=>!i||x.year>=a[i-1].year)"),true);
+assert.equal(r("atlas13Formats.reduce((n,f)=>n+routeItems(f.id).filter(eligible).length,0)"),r('activeTitles.length'));
+assert.equal(r("new Set(atlas13Formats.flatMap(f=>routeItems(f.id).filter(eligible).map(x=>x.id))).size"),r('activeTitles.length'));
+assert.equal(r("routeItems('connections').filter(eligible).length"),r('activeTitles.length'));
+assert.equal(r("routeItems('mcu').findIndex(x=>x.id==='act1')<routeItems('mcu').findIndex(x=>x.id==='cm')"),true);
+assert.ok(app.select('#atlasMediaGrid').innerHTML.includes('Guias de HQs'));
+app.clickData('route','animation');assert.equal(r('route'),'animation');
+assert.equal(r("routeItems(route).every(x=>atlas13FormatOf(x)==='animation')"),true);
+app=createApp();r=app.run;assert.equal(r('route'),'animation');
+r("localStorage.setItem(ARCHIVE_KEY,JSON.stringify(['123','456','456','invalid']));renderAtlas13Media()");
+assert.equal(r('atlas13ArchiveRead()'),2);assert.ok(app.select('#atlasArchiveCount').textContent.startsWith('2 /'));
+r("setRoute('films');query='Wolverine';renderList()");
+assert.equal(r("routeItems('films').every(x=>atlas13FormatOf(x)==='films')"),true);
+assert.ok(!app.select('#list').innerHTML.includes('item-hq-'));
+console.log('PASS: general scope, release ordering, complete non-overlapping format groups, prior crossover route, MCU continuity, saved route, independent archive counter and scoped search.');

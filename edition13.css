@@ -1,0 +1,74 @@
+/* Atlas 13: a catalogue first, an audiovisual or reading journey second. */
+.atlas-art.comic-art[data-art-sheet="1"]{background-image:url('assets/cinema-stories-a.webp')}
+.atlas-art.comic-art[data-art-sheet="2"]{background-image:url('assets/cinema-stories-b.webp')}
+.atlas-art.comic-art[data-art-sheet="3"]{background-image:url('assets/cinema-stories-c.webp')}
+body{background-color:#12141b}
+.campaign-command{grid-template-columns:minmax(0,1.2fr) minmax(235px,.8fr);grid-template-rows:auto;gap:0;padding:16px}
+.command-main{min-height:275px;padding:24px 24px}
+.command-main h1{font-size:clamp(38px,4.4vw,67px)}
+.command-main p{margin-bottom:12px;max-width:460px}
+.command-header{margin-bottom:18px}
+.command-actions{margin-top:17px}
+.atlas-overview-count{font-size:12px;color:#d3cdd7;font-weight:550;line-height:1.45}
+.atlas-hero-gallery{align-self:stretch;min-width:0;position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:center;padding:15px 12px 15px 0}
+.atlas-hero-gallery:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1b1a2600,#10121a00 70%,#10121a35);pointer-events:none;z-index:2}
+.atlas-gallery-frame{aspect-ratio:0.69;min-height:0;width:100%;background-image:url('assets/cinema-stories-b.webp');background-size:400% 400%;border:1px solid #ffffff25;border-radius:9px;box-shadow:0 12px 25px #0007;position:relative;overflow:hidden;transition:transform .35s ease,filter .35s}
+.atlas-gallery-frame:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0e111b60,#11131b00 60%);pointer-events:none}
+.atlas-gallery-film{background-position:100% 66.6667%;transform:translateY(12px)}
+.atlas-gallery-rift{background-position:0 100%;transform:translateY(-10px)}
+.atlas-gallery-archive{background-position:66.6667% 66.6667%;transform:translateY(9px)}
+.atlas-media-section{margin:22px 0 16px}
+.atlas-media-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 13px}
+.atlas-media-head h2{font-size:23px;letter-spacing:-.035em;margin:0 0 5px;color:#f3f2f6;font-weight:650}
+.atlas-media-head p{font-size:13px;color:#b2b3c2;margin:0;line-height:1.4}
+.atlas-media-head .outline{flex:none}
+.atlas-media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.atlas-media-card{appearance:none;display:flex;align-items:stretch;position:relative;isolation:isolate;overflow:hidden;text-align:left;border:1px solid #ffffff1b;border-radius:12px;min-height:148px;background:linear-gradient(110deg,#20232d,#191b23);padding:0;cursor:pointer;color:#f4f2f6;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;min-width:0}
+.atlas-media-card:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#191b24 0%,#191b24ed 44%,#17192250 100%);pointer-events:none}
+.atlas-media-card:hover,.atlas-media-card:focus-visible{transform:translateY(-3px);border-color:var(--media-accent);box-shadow:0 9px 20px #0005;outline:none}
+.atlas-media-card.selected{border-color:color-mix(in srgb,var(--media-accent) 70%,#ffffff20);box-shadow:inset 3px 0 0 var(--media-accent)}
+.atlas-media-art{position:absolute;inset:0 0 0 auto;z-index:-2;width:52%;display:flex;align-items:center;justify-content:flex-end;overflow:hidden}
+.atlas-media-art>.atlas-art.comic-art{width:100%;height:auto;aspect-ratio:1;filter:saturate(.86) brightness(.92);transition:transform .35s}
+.atlas-media-card:hover .atlas-media-art>.atlas-art{transform:scale(1.07)}
+.atlas-media-body{position:relative;z-index:1;display:flex;flex-direction:column;padding:15px;min-width:0;flex:1}
+.atlas-media-title{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:17px;font-weight:680;letter-spacing:-.025em;line-height:1.15}
+.atlas-media-title>span{color:var(--media-accent);font-size:17px;font-weight:400}
+.atlas-media-desc{font-size:12px;color:#d1d2dc;line-height:1.38;width:75%;min-height:34px;margin:8px 0 13px;overflow-wrap:anywhere}
+.atlas-media-meter{display:block;height:4px;background:#ffffff24;border-radius:99px;width:72%;margin-top:auto;overflow:hidden}
+.atlas-media-meter i{display:block;width:var(--media-pct);height:100%;background:var(--media-accent);border-radius:inherit;transition:width .25s}
+.atlas-media-count{font-size:11px;color:#dddce5;margin-top:6px;font-variant-numeric:tabular-nums}
+.atlas-archive-feature{margin-top:12px;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:18px;border:1px solid #e4b86143;border-radius:12px;background:#201e22;padding:17px 20px}
+.atlas-archive-art{width:32%;height:100%;position:absolute;right:0;top:0;z-index:-2;background-image:url('assets/cinema-stories-b.webp');background-size:400% 400%;background-position:66.6667% 66.6667%;opacity:.7}
+.atlas-archive-feature:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#201e25 0%,#201e25 53%,#201e25ad 80%,#201e2544)}
+.atlas-archive-copy{flex:1;min-width:0}
+.atlas-archive-copy h3{margin:0 0 5px;font-size:19px;font-weight:650;letter-spacing:-.02em;color:#f1dfb9}
+.atlas-archive-copy p{margin:0 0 10px;font-size:12px;color:#c8c4ce;line-height:1.4}
+.atlas-archive-meter{width:min(100%,280px);height:4px;background:#ffffff25;border-radius:99px;overflow:hidden}
+.atlas-archive-meter i{display:block;height:100%;background:#e4b861;border-radius:99px;transition:width .3s}
+.atlas-archive-copy small{display:block;font-size:11px;color:#d7c395;margin-top:5px}
+.atlas-archive-feature a{white-space:nowrap;flex:none;border-color:#dbb8708c;color:#f3dcae;background:#18171ec9;text-decoration:none}
+.atlas-journey-row{display:grid;grid-template-columns:minmax(215px,.75fr) minmax(0,1.65fr);gap:12px;align-items:stretch;margin:14px 0}
+.atlas-journey-row>.xp-panel,.atlas-journey-row>.active-campaign{grid-column:auto;grid-row:auto;min-width:0;height:auto;margin:0}
+.atlas13-active .mission-steps{overflow-x:auto;min-width:0;padding:4px 0}
+.atlas13-active .mission-step{min-width:58px}
+.atlas13-active .mission-step .step-title{overflow-wrap:anywhere}
+.atlas13-active .active-campaign-head h3{font-size:16px}
+.atlas13-active .mission-steps .step-circle{width:46px;height:46px}
+.atlas13-active .mission-step:before{top:23px;right:calc(50% + 23px);width:calc(100% - 46px)}
+/* A photo collectible instead of a stylized comic cover. */
+.illustrated-medal.comic-cover{border-color:#ffffff32;border-radius:10px;box-shadow:0 7px 16px #0007}
+.comic-cover-art .comic-main-art{filter:saturate(.95) brightness(.96)}
+.comic-cover-art .comic-inset-art{display:none}
+.comic-cover-art:after{background:linear-gradient(0deg,#11131cfb 0%,#11131cdb 20%,#11131c42 49%,transparent 75%)}
+.comic-cover-top{background:linear-gradient(180deg,#11131cb8,transparent);border:0;padding:6px}
+.comic-cover-top b{opacity:.75;letter-spacing:.65px}
+.comic-cover-top i{color:#fff0df}
+.comic-cover-title strong{font-weight:630!important}
+.comic-cover-foot{border:0;background:#14161c;opacity:.92}
+.comic-cover .relic-unit{top:21%;border-color:#ffffff48;background:#151922c9;border-radius:4px}
+.nav-art .atlas-art{filter:saturate(.9) brightness(.92)}
+.nav-item.active .atlas-art{filter:none}
+@media(max-width:1150px) and (min-width:851px){.atlas-media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.command-main{padding:18px 14px}.atlas-hero-gallery{padding-right:3px;gap:5px}.atlas-journey-row{grid-template-columns:1fr}.atlas13-active .mission-step .step-circle{width:54px;height:54px}}
+@media(max-width:850px){.campaign-command{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;padding:12px;gap:0}.command-main{min-height:0;grid-row:1;padding:22px 12px 20px}.command-main h1{font-size:clamp(37px,8.5vw,54px)}.command-main p{max-width:100%;font-size:13px}.atlas-hero-gallery{grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:5px 11px 13px;max-height:150px;gap:7px}.atlas-gallery-frame{aspect-ratio:1.35;max-height:119px;border-radius:7px;transform:none}.atlas-media-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.atlas-media-head{align-items:flex-start}.atlas-media-head h2{font-size:19px}.atlas-media-head p{font-size:12px}.atlas-media-head .outline{font-size:11px;padding:9px}.atlas-media-card{min-height:142px}.atlas-media-body{padding:12px}.atlas-media-title{font-size:15px}.atlas-media-desc{font-size:11px;width:94%;margin:6px 0 12px}.atlas-media-art{width:58%}.atlas-media-card:after{background:linear-gradient(90deg,#191b24 0%,#191b24e5 45%,#17192275 100%)}.atlas-journey-row{grid-template-columns:minmax(0,1fr)}.atlas-archive-feature{padding:13px;gap:10px}.atlas-archive-copy h3{font-size:16px}.atlas-archive-feature a{font-size:11px;padding:8px}.atlas-archive-art{width:40%}}
+@media(max-width:380px){.atlas-media-head{flex-wrap:wrap}.atlas-media-card{min-height:150px}.atlas-media-body{padding:10px}.atlas-media-title{font-size:14px}.atlas-media-count{font-size:10px}.atlas-archive-feature{flex-wrap:wrap}.atlas-archive-feature a{width:100%;text-align:center}.atlas-hero-gallery{max-height:110px}.atlas-gallery-frame{max-height:83px}.atlas-overview-count{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.atlas-media-card,.atlas-media-art>.atlas-art,.atlas-media-meter i,.atlas-archive-meter i{transition:none!important}.atlas-media-card:hover{transform:none}}
