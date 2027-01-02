@@ -157,3 +157,14 @@
 @media(prefers-reduced-motion:reduce){.atlas-preview:before{transition:none}}
 .hq-nano .hero{isolation:isolate}
 .hq-nano .hero:before{content:"";position:absolute;inset:0;pointer-events:none}
+
+/* Preserve the high-contrast screen in open areas; protect smaller UI text. */
+.nano-background{opacity:.69}
+.atlas-preview .preview-notice{background:#111420dc;border-color:#a4aac326}
+.atlas-preview .mission-toolbar{background:#11131dcf;border:1px solid #a4aac31a;border-radius:10px;padding:7px 10px}
+.atlas-preview .next-card{background:linear-gradient(100deg,#271b29f0,#171a26f2)}
+.hero-compose{background:linear-gradient(90deg,#090e1bb8 0%,#0c112b72 38%,#0c112b0c 66%,transparent 100%)}
+.command-main p,.atlas-overview-count,.hero-kicker,.overview-progress{position:relative;text-shadow:0 1px 3px #080b15,0 1px 8px #080b15}
+.overview-progress{background:radial-gradient(ellipse at center,#0d1225c7 38%,#0d12258f 66%,transparent 100%)}
+.campaign-command .stats{background:#11131ded}
+@media(max-width:540px){.hero-compose{background:linear-gradient(180deg,#090e1bcc 0%,#10172780 40%,#0a10232e 78%)}.overview-progress{background:#101427cb}.atlas-preview .mission-toolbar{padding:5px 7px}}
