@@ -131,3 +131,29 @@
 @media(pointer:coarse){.pointer-hint{display:none}.touch-hint{display:inline}}
 @media(max-width:850px){.nano-background{opacity:1}.command-main h1{font-size:clamp(36px,6vw,56px)}}
 @media(max-width:540px){.campaign-command{background:linear-gradient(150deg,#28243e 0%,#19243e 72%)}.nano-hero{mask-image:none;opacity:1}.hero-compose{background:linear-gradient(180deg,#14162c25 0%,transparent 65%)}.command-main h1{font-size:clamp(36px,9vw,50px)}.overview-progress{grid-template-rows:auto auto auto;background:#151a2f99;border-color:#b1a9e93b}.nano-hint{grid-column:1/-1;justify-content:flex-start;margin-top:6px;font-size:10px}.global-progress{grid-area:1/1/3/2}.global-progress:before{inset:-4px}.format-symbol{transform:scale(1.15);margin-right:7px;margin-bottom:5px}.nano-format-card{min-height:140px}}
+
+/* Retícula viva — precisão dos pontos de impressão + atmosfera de cinema.
+   A imagem é arte original opcional; nenhum ponto está gravado nela. */
+.atlas-preview{background:linear-gradient(132deg,#111322,#1a1221 54%,#0a1322)}
+.atlas-preview:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:linear-gradient(100deg,#0c101bd9,#101224b0 40%,#1713229c),url("assets/horizon.webp") center right / cover no-repeat;opacity:.82;transition:opacity .25s}
+.nano-background{opacity:.93}
+.campaign-command,.hq-nano .hero{background:linear-gradient(115deg,#141926,#16162a 62%,#261b2d);border-color:#868fa65c;box-shadow:0 16px 48px #05080fb3}
+.campaign-command:before,.hq-nano .hero:before{z-index:-2;background:linear-gradient(90deg,#0b101bd9 0%,#11152288 40%,#0d12242e 74%,#0d12244a 100%),url("assets/horizon.webp") 66% 62% / cover no-repeat;opacity:1}
+.campaign-command:after,.hq-nano .hero:after{opacity:0}
+.nano-hero{opacity:1;mask-image:none}
+.hero-compose{background:linear-gradient(90deg,#080b152e 0%,transparent 75%)}
+.command-main h1,.command-main p,.atlas-overview-count,.hq-nano .hero h1,.hq-nano .hero p{text-shadow:0 1px 4px #090b13,0 2px 16px #060811}
+.overview-progress{background:radial-gradient(ellipse at center,#0e1328b8,transparent 75%)}
+.atlas-preview .panel,.atlas-preview .reward-panel,.atlas-preview .active-campaign,.atlas-preview .journey-panel,.atlas-preview .evolution-panel{background:linear-gradient(150deg,#1b1d2aeb,#151823ee);border-color:#a6a9bb2e}
+.sidebar{background:linear-gradient(165deg,#171925f9,#11131ef9 62%,#151827fa)}
+.preview-actions{flex-wrap:wrap;justify-content:flex-end;gap:8px}
+[data-art-toggle]{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-weight:600;color:#c5d5ed;background:#181d2a;border:1px solid #68778c55;border-radius:6px;white-space:nowrap;padding:5px 8px;min-height:29px;cursor:pointer}
+[data-art-toggle]:hover{border-color:var(--accent-soft,#ffa3ac);color:#fff}
+:root[data-atlas-art=off] .atlas-preview:before{opacity:0}
+:root[data-atlas-art=off] .campaign-command:before,:root[data-atlas-art=off] .hq-nano .hero:before{background:radial-gradient(ellipse at 95% 40%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 60%),linear-gradient(115deg,#171c2b,#212038)}
+:root[data-nano=off] .nano-background{opacity:.65}:root[data-nano=off] .nano-hero{opacity:.8}
+@media(max-width:850px){.preview-actions{justify-content:flex-start}}
+@media(max-width:540px){.atlas-preview:before{background-position:72% center}.campaign-command:before,.hq-nano .hero:before{background-position:74% center}.hero-compose{background:linear-gradient(180deg,#090d1ac4 0%,#10172740 55%,#0a10235c 100%)}.overview-progress{background:#111628d9}.preview-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px}.preview-actions a{margin-left:auto}.nano-hero{opacity:1}}
+@media(prefers-reduced-motion:reduce){.atlas-preview:before{transition:none}}
+.hq-nano .hero{isolation:isolate}
+.hq-nano .hero:before{content:"";position:absolute;inset:0;pointer-events:none}
