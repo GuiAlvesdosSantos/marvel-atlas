@@ -88,3 +88,14 @@ assert.equal(r('viewMode'),'timeline');
 assert.ok(r("watched.has('ca1')"));
 assert.equal(r("countEp(byId.get('act1'))"),1);
 console.log('PASS: timeline uses route and release ordering, decade jump, persistent mode and unchanged progress.');
+
+// The backdrop and both navigation layers must be siblings in .shell. An
+// external backdrop would cover the shell as a whole, including its drawer.
+assert.match(html,/<\/main>\s*<nav class="mobile-nav"[^>]*>[^]*?<\/nav>\s*<div id="shade" class="shade" hidden><\/div>\s*<\/div>\s*<dialog/);
+const nanoCSS=fs.readFileSync(path.join(root,'proposta/nano.css'),'utf8');
+assert.match(nanoCSS,/\.atlas-preview \.sidebar\{[^}]*z-index:40\}/);
+assert.match(nanoCSS,/\.atlas-preview \.shade:not\(\[hidden\]\)\{[^}]*z-index:35\}/);
+assert.match(nanoCSS,/\.atlas-preview \.mobile-nav\{z-index:25\}/);
+app.select('#menuBtn').onclick();assert.equal(app.select('#sidebar').classList.contains('open'),true);assert.equal(app.select('#shade').hidden,false);
+app.select('#shade').onclick();assert.equal(app.select('#sidebar').classList.contains('open'),false);assert.equal(app.select('#shade').hidden,true);
+console.log('PASS: mobile drawer and backdrop stacking order, menu opening and closing.');

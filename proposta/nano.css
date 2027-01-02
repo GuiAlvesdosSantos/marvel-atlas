@@ -237,3 +237,11 @@
 /* Use the scenery-only left portion of the photograph on the full page.
    The ensemble remains exclusive to the feature area, avoiding doubled portraits. */
 .atlas-preview:before{background-position:center,left bottom;background-size:cover,max(285vw,185vh) auto}
+
+/* Keep the drawer, mobile bar and backdrop inside the same stacking context.
+   Only the page beneath the open drawer should be dimmed or intercept taps. */
+@media(max-width:850px){
+ .atlas-preview .sidebar{background:linear-gradient(165deg,#1d2837,#172332 55%,#1e3040);z-index:40}
+ .atlas-preview .mobile-nav{z-index:25}
+ .atlas-preview .shade:not([hidden]){background:rgba(5,10,19,.46);z-index:35}
+}
