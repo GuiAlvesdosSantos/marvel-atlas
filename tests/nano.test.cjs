@@ -22,3 +22,11 @@ h.button.click();assert.equal(h.root.dataset.nano,'off');assert.equal(h.raf.size
 h.button.click();assert.equal(h.root.dataset.nano,'on');assert.equal(h.raf.size,1);
 const reduced=harness(true);assert.equal(reduced.root.dataset.nano,'off');assert.equal(reduced.raf.size,0);
 console.log('PASS: procedural mesh, pointer-following gradient, pause/resume, isolated settings, reduced-motion default.');
+const idle=harness();
+idle.step(100);const idleGradient=idle.calls.filter(c=>c[0]==='gradient')[0];
+idle.step(180);const secondIdle=idle.calls.filter(c=>c[0]==='gradient')[2];
+assert.notEqual(idleGradient[1],secondIdle[1]);
+idle.events.pointerdown({clientX:150,clientY:180,pointerType:'touch',type:'pointerdown',target:null});
+idle.events.pointerup({pointerType:'touch'});
+idle.step(240);assert.ok(idle.calls.some(c=>c[0]==='gradient'&&c[1]===150&&c[2]===180));
+console.log('PASS: autonomous motion and touch illumination remains after finger release.');

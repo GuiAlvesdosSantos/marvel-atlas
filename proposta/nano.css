@@ -93,3 +93,41 @@
 @media(max-width:850px){.nano-format-card{min-height:136px;padding:12px}.format-total strong{font-size:21px}.format-bottom{gap:5px}.nano-background{opacity:.8}.hq-nano .top{position:relative}}
 @media(max-width:540px){.preview-notice{display:grid;grid-template-columns:1fr;gap:7px}.preview-actions{justify-content:space-between;gap:8px}.preview-notice a{max-width:none;white-space:nowrap;text-align:right}.nano-hero{mask-image:linear-gradient(20deg,#0004 0%,#000a 50%,#000 90%);opacity:.9}.nano-format-card{min-height:137px;padding:10px;gap:5px}.format-total strong{font-size:20px}.format-total small{font-size:8px}.format-head{gap:5px}.nano-format-card .atlas-media-title{font-size:13px}.nano-format-card .atlas-media-desc{font-size:10px}.format-bottom .atlas-media-count{font-size:9px}.format-symbol{transform:scale(1.1);margin-right:3px;margin-bottom:3px}}
 @media(prefers-reduced-motion:reduce){.nano-switch:after{transition:none}.nano-format-card:after{transition:none}}
+
+/* Revision 3: the field is deliberately visible on the entire canvas, even at rest and on phones.
+   A coherent blue/red light atmosphere replaces the previous almost invisible mesh. */
+.atlas-preview{background:linear-gradient(127deg,#161729 0%,#161222 48%,#0b1425 100%);}
+.nano-background{opacity:1}
+.nano-hero{mask-image:none;opacity:1}
+.campaign-command{background:linear-gradient(116deg,#252438 0%,#1b1e36 42%,#17192d 100%);border-color:#a592c260;border-radius:19px;box-shadow:0 16px 52px #07071383,0 0 1px #f8cce666}
+.campaign-command:before{background:radial-gradient(ellipse at 7% 0%,color-mix(in srgb,var(--accent) 23%,transparent),transparent 56%),radial-gradient(ellipse at 80% 60%,#716af22b,transparent 58%)}
+.campaign-command:after{opacity:0}
+.hero-compose{background:linear-gradient(90deg,#12131f26 0%,transparent 68%)}
+.command-main h1,.command-main p,.atlas-overview-count{position:relative;text-shadow:0 2px 12px #08091bb8,0 0 2px #090a16}
+.command-main h1{font-size:clamp(39px,4.4vw,70px);font-weight:800}
+.command-main h1 em{color:var(--accent-soft);text-shadow:0 3px 9px #1e0a1e70}
+.overview-progress{position:relative;background:radial-gradient(ellipse at 50% 50%,#161a2a5c,transparent 74%)}
+.global-progress{box-shadow:0 0 0 1px #e5e6ff32,0 0 25px color-mix(in srgb,var(--accent) 24%,transparent),0 0 80px #776df04b;background:conic-gradient(from -90deg,var(--accent) var(--pct,0%),#c6cbff2e 0)}
+.global-progress:before{inset:-10px;border:1px dashed #c4c8f453}.global-progress:after{inset:5px;border-color:#dce1ff20}
+.progress-inner{background:radial-gradient(ellipse at 40% 5%,#3a3650f2,#181b2fea 75%)}
+.nano-hint{display:flex;align-items:center;justify-content:center;gap:7px;color:#c8c4dc;font-size:10px;line-height:1.3;text-align:center;margin-top:11px;text-shadow:0 1px 6px #141224}
+.nano-hint-dot{width:6px;height:6px;background:var(--accent-soft);border-radius:50%;box-shadow:0 0 8px var(--accent);flex:none}
+.touch-hint{display:none}
+:root[data-nano=off] .nano-hint{display:none}
+:root[data-nano=off] .global-progress{box-shadow:0 0 0 1px #e5e6ff26}
+:root[data-nano=off] .nano-background{opacity:.28}
+:root[data-nano=off] .nano-hero{opacity:.4}
+.atlas-preview .panel,.atlas-preview .reward-panel,.atlas-preview .active-campaign,.atlas-preview .journey-panel,.atlas-preview .evolution-panel{background:linear-gradient(150deg,#212437dc,#171a29e0);border-color:#91a2d33a;backdrop-filter:none}
+.sidebar{background:linear-gradient(165deg,#191b2a,#121423 62%,#151b2d);border-color:#8b99c530}
+.workspace-link.current{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 22%,transparent),#242739);border-color:color-mix(in srgb,var(--accent) 47%,#373949);box-shadow:inset 3px 0 var(--accent),0 0 14px color-mix(in srgb,var(--accent) 12%,transparent)}
+.nav-item{min-height:39px}.nav-symbol{border-color:color-mix(in srgb,var(--c,#e9c797) 49%,transparent);background:color-mix(in srgb,var(--c,#e9c797) 14%,#181b29)}
+.nano-format-card{min-height:151px;background:linear-gradient(150deg,color-mix(in srgb,var(--media-accent) 19%,#24263a),#191d2dc9 74%);border-color:color-mix(in srgb,var(--media-accent) 31%,#34384d)}
+.nano-format-card:hover{background:radial-gradient(ellipse at var(--light-x,50%) var(--light-y,50%),color-mix(in srgb,var(--media-accent) 23%,#282c43),#1d2132 78%)}
+.nano-format-card:after{background:radial-gradient(ellipse at var(--light-x,50%) var(--light-y,50%),color-mix(in srgb,var(--media-accent) 36%,transparent),transparent 70%)}
+.format-symbol{width:23px;height:23px;transform:scale(1.4);margin:2px 13px 10px 1px;background:color-mix(in srgb,var(--media-accent) 21%,#24293b);border-color:color-mix(in srgb,var(--media-accent) 60%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--media-accent) 16%,transparent)}
+.hq-nano .hero{background:linear-gradient(115deg,#29263e,#19233c 75%,#17213b);border-color:#a592c255}
+.hq-nano .hero h1,.hq-nano .hero p{text-shadow:0 2px 12px #06091e}
+.hq-nano .hero-stats{background:#13182dc7}
+@media(pointer:coarse){.pointer-hint{display:none}.touch-hint{display:inline}}
+@media(max-width:850px){.nano-background{opacity:1}.command-main h1{font-size:clamp(36px,6vw,56px)}}
+@media(max-width:540px){.campaign-command{background:linear-gradient(150deg,#28243e 0%,#19243e 72%)}.nano-hero{mask-image:none;opacity:1}.hero-compose{background:linear-gradient(180deg,#14162c25 0%,transparent 65%)}.command-main h1{font-size:clamp(36px,9vw,50px)}.overview-progress{grid-template-rows:auto auto auto;background:#151a2f99;border-color:#b1a9e93b}.nano-hint{grid-column:1/-1;justify-content:flex-start;margin-top:6px;font-size:10px}.global-progress{grid-area:1/1/3/2}.global-progress:before{inset:-4px}.format-symbol{transform:scale(1.15);margin-right:7px;margin-bottom:5px}.nano-format-card{min-height:140px}}
