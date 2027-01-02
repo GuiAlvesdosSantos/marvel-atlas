@@ -54,6 +54,51 @@
   renderPortal=function(){oldPortal();document.querySelectorAll('[data-portal-route]').forEach(b=>{
     const icon=b.querySelector('.node-icon');if(icon)icon.outerHTML=glyph(b.dataset.portalRoute,'portal-symbol');
   })};
+  // A third catalogue presentation uses the same filters, paging and progress actions.
+  // The label describes the actual ordering, never inventing fictional dates.
+  if(settings.view==='timeline')viewMode='timeline';
+  if(new URLSearchParams(location.search||'').get('view')==='timeline')viewMode='timeline';
+  const oldItem=renderItem;
+  renderItem=function(x){
+    const html=oldItem(x);
+    if(viewMode!=='timeline')return html;
+    const marker=glyph(atlas13FormatOf(x),'timeline-symbol');
+    return html.replace('><button type="button" class="check"', '><span class="timeline-marker" aria-hidden="true">'+marker+'</span><button type="button" class="check"');
+  };
+  const oldList=renderList;
+  renderList=function(){
+    oldList();
+    const on=viewMode==='timeline';
+    document.querySelector('#list').classList.toggle('timeline-mode',on);
+    document.querySelector('#timelineInfo').hidden=!on;
+    const publication=sort==='release'||sort==='route'&&atlas13IsMedia(route)&&atlas11AnimationFilter==='all';
+    document.querySelector('#timelineCaption').textContent=sort==='alpha'?'Ordem alfabética · O ano de cada obra indica seu lançamento.':publication?'Ordem de lançamento · Histórias de diferentes universos podem aparecer juntas.':'Sequência sugerida da rota · O ano exibido é o de lançamento, não o ano ficcional.';
+    document.querySelector('#timelineRelease').setAttribute('aria-pressed',sort==='release');
+    document.querySelector('#timelineRoute').setAttribute('aria-pressed',sort==='route');
+  };
+  function timelineSort(next){
+    sort=next;document.querySelector('#order').value=next;atlas11PageIndex=0;collapsed.clear();renderList();
+  }
+  document.querySelector('#timelineRelease').onclick=()=>timelineSort('release');
+  document.querySelector('#timelineRoute').onclick=()=>timelineSort('route');
+  document.querySelector('#openEraTimeline').onclick=()=>{
+    setRoute('all');viewMode='timeline';sort='release';document.querySelector('#order').value='release';
+    const entries=routeItems('all').slice().sort(atlas13ByRelease);
+    const ix=entries.findIndex(x=>Math.floor(x.year/10)*10===decade);
+    atlas11PageIndex=Math.max(0,Math.floor(ix/atlas11PageSize));saveSettings();renderList();
+    if(ix>=0)document.querySelector('#item-'+entries[ix].id)?.scrollIntoView({behavior:'smooth',block:'center'});
+  };
+  // Animate actual navigation only, not every progress recalculation.
+  const oldWorkspace=renderWorkspace;
+  let lastWorkspace='';
+  renderWorkspace=function(){
+    oldWorkspace();
+    const key=workspace==='catalog'?workspace+':'+route:workspace;
+    if(key===lastWorkspace)return;
+    lastWorkspace=key;
+    const element=document.querySelector(workspace==='home'?'#workspaceHome':workspace==='collection'?'#workspaceCollection':'#catalog');
+    element.classList.remove('workspace-arrival');void element.offsetWidth;element.classList.add('workspace-arrival');
+  };
   const oldRender=render;render=function(){oldRender();drawEra()};
   render();
   // Keep the preview notice clear across all devices and modes.
