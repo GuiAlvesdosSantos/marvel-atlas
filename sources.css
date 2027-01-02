@@ -1,0 +1,21 @@
+/* Compact, responsive source cards; no external visual assets. */
+.atlas-sources{margin:20px 0 12px;padding:17px;border:1px solid #a6c1e236;border-radius:12px;background:color-mix(in srgb,var(--panel,#202630) 90%,#7390b2 10%);color:var(--text,#f1f5f9)}
+.atlas-source-heading h3{margin:0;font-size:1.08rem;line-height:1.35;font-weight:750;color:inherit}
+.atlas-source-heading p{margin:5px 0 13px;font-size:.82rem;line-height:1.45;color:inherit;opacity:.79;overflow-wrap:anywhere}
+.atlas-source-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:9px}
+.atlas-source-link{display:grid;gap:5px;align-content:start;min-width:0;padding:12px;border:1px solid #a6c1e238;border-radius:9px;background:#0b142329;color:inherit!important;text-decoration:none;transition:background .18s,border-color .18s,transform .18s}
+.atlas-source-link:hover,.atlas-source-link:focus-visible{background:#839eb22b;border-color:var(--accent,#ef9b97);transform:translateY(-2px)}
+.atlas-source-kind{color:var(--accent,#ffb6a7);font-size:.69rem;font-weight:750;letter-spacing:.02em}
+.atlas-source-link strong{font-size:.94rem;line-height:1.28;overflow-wrap:anywhere}
+.atlas-source-link strong span{font-size:.84em;opacity:.8}
+.atlas-source-link small{font-size:.76rem;line-height:1.45;color:inherit;opacity:.8;overflow-wrap:anywhere}
+.atlas-source-note{font-size:.75rem;line-height:1.48;margin:12px 0 0;color:inherit;opacity:.82}
+.issue .atlas-source-trigger{font-family:inherit;font-size:.78rem;line-height:1.25;width:auto;height:auto;min-height:38px;min-width:90px;padding:8px 10px;border:1px solid #a6c1e255;background:#25364a;color:#eaf4ff;border-radius:7px;cursor:pointer;font-weight:650}
+.issue.read .atlas-source-trigger{background:#25364a;border-color:#a6c1e255}
+.issue .atlas-source-trigger:hover{border-color:#ffb6a7;background:#354a60}
+#issueSources{background:#212b39;color:#f0f5fa;border:1px solid #94b2d456;border-radius:15px;padding:18px;width:min(620px,calc(100% - 24px));max-height:85dvh;overflow:auto;box-shadow:0 25px 80px #0007}
+#issueSources::backdrop{background:#0c1424ad;backdrop-filter:blur(4px)}
+#issueSources .atlas-sources{margin:0;background:#1a2635}
+#issueSources .atlas-source-close{display:block;margin:0 0 10px auto;padding:8px 14px;border:1px solid #a6c1e255;border-radius:7px;background:#33465b;color:#f0f5fa;font:inherit;cursor:pointer}
+@media(max-width:540px){.atlas-sources{padding:12px}.atlas-source-grid{grid-template-columns:minmax(0,1fr)}.issue .atlas-source-trigger{font-size:.7rem;min-width:70px;max-width:94px;padding:7px 6px}#issueSources{padding:12px}}
+@media(prefers-reduced-motion:reduce){.atlas-source-link{transition:none}}

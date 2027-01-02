@@ -172,7 +172,7 @@
 /* Revision 6 — foreground editorial content, a genuinely visible cinematic image,
    and a lighter halftone that reacts instead of covering the artwork. */
 .atlas-preview{background:linear-gradient(130deg,#23364c,#31475b 50%,#45464c)}
-.atlas-preview:before{background:linear-gradient(100deg,#223249c9,#2b3f549c 40%,#28445b45),url("assets/melavya-heroes.webp") 72% 45% / cover no-repeat;opacity:.84}
+.atlas-preview:before{background:linear-gradient(100deg,#223249c9,#2b3f549c 40%,#28445b45),url("assets/atlas-stories.webp") 72% 45% / cover no-repeat;opacity:.84}
 .nano-background{opacity:.48}
 .atlas-preview .sidebar{background:linear-gradient(165deg,#1d2837f9,#172332f8 55%,#1e3040f8);border-color:#9cb6ca35}
 .atlas-preview .topbar{background:#172434f7;border-color:#a7bac12e}
@@ -183,7 +183,7 @@
 .atlas-preview .campaign-command{background:#253c50;border-color:#a7bdd57d;box-shadow:0 13px 40px #0c20325c}
 .atlas-preview .campaign-command:before{background:linear-gradient(120deg,#263b51,#1d3047);opacity:1}
 .atlas-preview .hero-compose{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:clamp(345px,31vw,430px);align-items:center;padding:0;gap:0;position:relative;isolation:isolate;background:linear-gradient(130deg,#263d53,#2e5067)}
-.hero-scene{position:absolute;inset:0 0 0 31%;z-index:-2;background:url("assets/melavya-heroes.webp") 100% 44% / cover no-repeat;mask-image:linear-gradient(90deg,transparent 0%,#000 27%);pointer-events:none}
+.hero-scene{position:absolute;inset:0 0 0 31%;z-index:-2;background:url("assets/atlas-stories.webp") 100% 44% / cover no-repeat;mask-image:linear-gradient(90deg,transparent 0%,#000 27%);pointer-events:none}
 .hero-compose:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#253a50 0%,#253a50d9 30%,#253a5070 46%,transparent 65%);pointer-events:none}
 .atlas-preview .hero-compose .nano-hero{z-index:0;opacity:.78;mask-image:none}
 .atlas-preview .hero-compose .command-main{position:relative;z-index:1;padding:clamp(25px,3.1vw,45px);max-width:100%;grid-column:1}
@@ -208,7 +208,7 @@
 .atlas-preview .campaign-command .stat span{color:#c3d3df}
 .atlas-preview .campaign-command .stat-icon{background:#3c5065;border-color:#ffffff20}
 .hq-nano .hero{background:#2b4054}
-.hq-nano .hero:before{background:linear-gradient(90deg,#1e3349ec,#243f588c 48%,#243c5417),url("assets/melavya-heroes.webp") 100% 47% / cover no-repeat}
+.hq-nano .hero:before{background:linear-gradient(90deg,#1e3349ec,#243f588c 48%,#243c5417),url("assets/atlas-stories.webp") 100% 47% / cover no-repeat}
 .hq-nano .nano-hero{opacity:.65}
 :root[data-atlas-art=off] .hero-scene{display:none}
 :root[data-atlas-art=off] .atlas-preview .hero-compose{grid-template-columns:minmax(0,1fr);background:linear-gradient(120deg,#253e56,#39495c 65%,#584c48)}
@@ -234,8 +234,7 @@
  :root[data-atlas-art=off] .atlas-preview .hero-compose .command-main{background:transparent}
  .hq-nano .hero:before{background-position:100% 44%;opacity:.35}
 }
-/* Use the scenery-only left portion of the photograph on the full page.
-   The ensemble remains exclusive to the feature area, avoiding doubled portraits. */
+/* Keep the calm sky on the full page and the archive illustration in the feature area. */
 .atlas-preview:before{background-position:center,left bottom;background-size:cover,max(285vw,185vh) auto}
 
 /* Keep the drawer, mobile bar and backdrop inside the same stacking context.
